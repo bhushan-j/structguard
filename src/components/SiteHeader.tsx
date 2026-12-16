@@ -100,7 +100,7 @@ function NavDropdown({
           menuOpen ? "visible pointer-events-auto opacity-100" : "invisible pointer-events-none opacity-0"
         }`}
       >
-        <ul className="rounded-xl border border-line bg-card py-2 shadow-lg">
+        <ul className="border border-line bg-card py-2">
           {items.map((item) => (
             <li key={item.href}>
               <Link
@@ -140,7 +140,7 @@ export default function SiteHeader() {
           <ThemeToggle />
           <button
             type="button"
-            className="rounded-full border border-line px-3 py-1 text-sm font-medium text-ink transition-colors hover:border-brand/60 hover:text-brand-text sm:hidden"
+            className="border border-line px-3 py-1 text-sm font-medium text-ink transition-colors hover:border-brand/60 hover:text-brand-text sm:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((value) => !value)}

@@ -43,7 +43,7 @@ const LIGHT_PALETTE: ScenePalette = {
 const PaletteContext = createContext<ScenePalette>(DARK_PALETTE);
 
 function readIsDark() {
-  if (typeof window === "undefined") return true;
+  if (typeof window === "undefined") return false;
   const theme = document.documentElement.getAttribute("data-theme");
   if (theme === "dark") return true;
   if (theme === "light") return false;
@@ -706,7 +706,7 @@ function FinishedShell({
   );
 }
 
-function Building({ onProgress }: { onProgress: (snapshot: EstimateSnapshot) => void }) {
+function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) => void }) {
   const { wire, elec, fire, plumb } = useContext(PaletteContext);
   const root = useRef<Group>(null);
   const wireGroup = useRef<Group>(null);
@@ -779,7 +779,7 @@ function Building({ onProgress }: { onProgress: (snapshot: EstimateSnapshot) => 
     }
 
     const quantized = cycle >= 1 ? 1 : Math.round(cycle * 50) / 50;
-    if (quantized !== lastSent.current) {
+    if (onProgress && quantized !== lastSent.current) {
       lastSent.current = quantized;
       onProgress({
         progress: quantized,
@@ -982,7 +982,7 @@ function CameraRig() {
   return null;
 }
 
-function EstimationCanvas({ onProgress }: { onProgress: (snapshot: EstimateSnapshot) => void }) {
+function EstimationCanvas({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) => void }) {
   const palette = useScenePalette();
 
   return (

@@ -9,7 +9,6 @@ export default function ServiceLeaf({ data }: { data: ResolvedServiceLeaf }) {
   return (
     <>
       <PageHeader
-        eyebrow={parent.title}
         title={leaf.title}
         lead={leaf.summary}
         actions={
@@ -24,23 +23,23 @@ export default function ServiceLeaf({ data }: { data: ResolvedServiceLeaf }) {
         }
       />
 
-      <article className="sg-band-alt py-12 lg:py-16">
-        <div className="mx-auto grid max-w-6xl gap-6 px-6 lg:grid-cols-3">
-          <aside className="sg-bento flex flex-col gap-6 self-start">
-            <div className="sg-bento-inset flex items-center justify-center py-4">
+      <article className="sg-band-alt sg-section">
+        <div className="sg-shell grid gap-[var(--phi-space-5)] lg:grid-cols-3">
+          <aside className="sg-panel flex flex-col gap-[var(--phi-space-4)] self-start">
+            <div className="flex items-center justify-center py-4">
               <ServiceMark slug={parent.slug} className="mx-auto" />
             </div>
             <div>
-              <p className="sg-eyebrow">Who it is for</p>
+              <p className="sg-label">Who it is for</p>
               <p className="sg-body mt-2 text-ink/90">{leaf.audience}</p>
             </div>
           </aside>
 
-          <div className="sg-bento lg:col-span-2">
+          <div className="sg-panel lg:col-span-2">
             <h2 className="sg-h2">What we deliver</h2>
-            <dl className="mt-6 grid gap-4 sm:grid-cols-2">
+            <dl className="mt-[var(--phi-space-4)] grid gap-[var(--phi-space-4)] sm:grid-cols-2">
               {offerings.map((item) => (
-                <div key={item.name} className="sg-bento-inset">
+                <div key={item.name} className="border-t border-line pt-[var(--phi-space-3)]">
                   <dt className="sg-h3">{item.name}</dt>
                   <dd className="sg-body mt-1.5">{item.detail}</dd>
                 </div>

@@ -44,9 +44,9 @@ export default async function AudiencePage({ params }: Props) {
         }
       />
 
-      <section className="sg-band-alt py-12 lg:py-16">
-        <div className="mx-auto grid max-w-6xl gap-6 px-6 lg:grid-cols-5">
-          <div className="sg-bento space-y-5 lg:col-span-3">
+      <section className="sg-band-alt sg-section">
+        <div className="sg-shell grid gap-[var(--phi-space-5)] lg:grid-cols-5">
+          <div className="sg-panel space-y-[var(--phi-space-3)] lg:col-span-3">
             <h2 className="sg-h2">How we support your team</h2>
             {detailParagraphs.map((paragraph) => (
               <p key={paragraph} className="sg-prose">
@@ -55,18 +55,15 @@ export default async function AudiencePage({ params }: Props) {
             ))}
           </div>
 
-          <div className="sg-bento lg:col-span-2">
+          <div className="sg-panel lg:col-span-2">
             <h2 className="sg-h2">Relevant services</h2>
-            <ul className="mt-6 space-y-3">
+            <ul className="sg-list mt-[var(--phi-space-4)]">
               {audience.links.map((leafSlug) => {
                 const leaf = SERVICE_LEAVES.find((item) => item.slug === leafSlug);
                 if (!leaf) throw new Error(`Missing leaf ${leafSlug}`);
                 return (
                   <li key={leaf.slug}>
-                    <Link
-                      href={`/services/${leaf.slug}`}
-                      className="sg-bento-inset group block transition-colors hover:border-brand/60"
-                    >
+                    <Link href={`/services/${leaf.slug}`} className="group block">
                       <span className="sg-h3 block transition-colors group-hover:text-brand-text">
                         {leaf.title}
                       </span>

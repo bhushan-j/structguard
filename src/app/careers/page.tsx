@@ -27,7 +27,6 @@ export default function CareersPage() {
   return (
     <main>
       <PageHeader
-        eyebrow="Careers"
         title="Work on estimates, models, and controls before the shovel."
         actions={
           <>
@@ -41,11 +40,11 @@ export default function CareersPage() {
         }
       />
 
-      <section id="company" className="scroll-mt-28 py-10 lg:py-12">
-        <div className="mx-auto max-w-6xl px-6">
-          <div className="sg-bento">
+      <section id="company" className="scroll-mt-28 sg-section">
+        <div className="sg-shell">
+          <div className="sg-panel">
             <h2 className="sg-h2">The company</h2>
-            <p className="sg-prose mt-4 max-w-3xl">
+            <p className="sg-prose mt-[var(--phi-space-3)] max-w-3xl">
               Structguard Construction Services LLP is a pre-construction consulting practice
               focused on quantity takeoffs, coordinated BIM, and project management for
               infrastructure and building work. With offices in Pune and Blue Bell, PA, our team
@@ -55,16 +54,16 @@ export default function CareersPage() {
         </div>
       </section>
 
-      <section id="open-positions" className="sg-band-alt scroll-mt-28 py-12 lg:py-16">
-        <div className="mx-auto max-w-6xl px-6">
+      <section id="open-positions" className="sg-band-alt scroll-mt-28 sg-section">
+        <div className="sg-shell">
           <h2 className="sg-h2">Roles we hire for</h2>
-          <p className="sg-prose mt-3 max-w-3xl">
+          <p className="sg-prose mt-[var(--phi-space-3)] max-w-3xl">
             We review general applications year-round. If you work in estimation, BIM, or project
             controls, send your CV and a short note about your trade or discipline focus.
           </p>
-          <ul className="mt-8 grid gap-5 sm:grid-cols-3">
+          <ul className="mt-[var(--phi-space-5)] grid gap-[var(--phi-space-4)] sm:grid-cols-3">
             {ROLES.map((role) => (
-              <li key={role.title} className="sg-bento">
+              <li key={role.title} className="sg-panel">
                 <h3 className="sg-h3">{role.title}</h3>
                 <p className="sg-body mt-2">{role.copy}</p>
               </li>
