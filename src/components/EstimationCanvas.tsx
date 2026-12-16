@@ -23,7 +23,7 @@ type ScenePalette = {
 };
 
 const DARK_PALETTE: ScenePalette = {
-  wire: "#9db0e8",
+  wire: "#97a6d8",
   elec: "#c9d1e6",
   fire: "#ff8a3d",
   plumb: "#6e80b3",
@@ -32,7 +32,7 @@ const DARK_PALETTE: ScenePalette = {
 };
 
 const LIGHT_PALETTE: ScenePalette = {
-  wire: "#2d4291",
+  wire: "#2c4186",
   elec: "#4a5d96",
   fire: "#ff6501",
   plumb: "#6e80b3",
