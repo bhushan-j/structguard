@@ -79,6 +79,84 @@
     radial-gradient(circle at 16% 20%, rgba(255, 101, 1, 0.08), transparent 40%);
 }
 
+/*
+  Structural φ — preview only via data-palette="structural".
+  Default :root above stays Current until explicitly applied.
+*/
+:root[data-palette="structural"] {
+  --bg: #f4f4f7;
+  --card: #ffffff;
+  --text: #121f4b;
+  --muted: #313f6d;
+  --accent: #2c4186;
+  --on-accent: #ffffff;
+  --brand: #ff6501;
+  --on-brand: #121f4b;
+  --brand-text: #bd4a00;
+  --line: rgba(18, 31, 75, 0.1);
+  --canvas: #e8eaf0;
+  --surface-band: rgba(18, 31, 75, 0.04);
+  --card-glass: rgba(255, 255, 255, 0.86);
+  --card-inset: rgba(240, 241, 246, 0.92);
+  --card-border: rgba(18, 31, 75, 0.09);
+  --card-border-hover: rgba(255, 101, 1, 0.45);
+  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --card-shadow: 0 12px 32px -18px rgba(18, 31, 75, 0.18), 0 2px 6px -2px rgba(18, 31, 75, 0.06);
+  --card-shadow-hover: 0 22px 44px -20px rgba(18, 31, 75, 0.28), 0 6px 18px -10px rgba(255, 101, 1, 0.25);
+  --hero-glow: radial-gradient(circle at 78% 42%, rgba(44, 65, 134, 0.1), transparent 46%),
+    radial-gradient(circle at 16% 20%, rgba(255, 101, 1, 0.06), transparent 40%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-palette="structural"]:not([data-theme="light"]) {
+    --bg: #0b132e;
+    --card: #121f4b;
+    --text: #edeff7;
+    --muted: #9da7c8;
+    --accent: #97a6d8;
+    --on-accent: #0b132e;
+    --brand: #ff6501;
+    --on-brand: #121f4b;
+    --brand-text: #ff8a3d;
+    --line: rgba(159, 173, 208, 0.14);
+    --canvas: #0b132e;
+    --surface-band: rgba(18, 31, 75, 0.45);
+    --card-glass: rgba(18, 31, 75, 0.62);
+    --card-inset: rgba(11, 19, 46, 0.6);
+    --card-border: rgba(159, 173, 208, 0.14);
+    --card-border-hover: rgba(255, 138, 61, 0.45);
+    --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    --card-shadow: 0 18px 42px -20px rgba(3, 6, 20, 0.85), 0 2px 10px -2px rgba(3, 6, 20, 0.5);
+    --card-shadow-hover: 0 24px 48px -18px rgba(3, 6, 20, 0.9), 0 8px 24px -10px rgba(255, 101, 1, 0.22);
+    --hero-glow: radial-gradient(circle at 78% 42%, rgba(77, 98, 170, 0.22), transparent 48%),
+      radial-gradient(circle at 16% 20%, rgba(255, 101, 1, 0.08), transparent 40%);
+  }
+}
+
+:root[data-palette="structural"][data-theme="dark"] {
+  --bg: #0b132e;
+  --card: #121f4b;
+  --text: #edeff7;
+  --muted: #9da7c8;
+  --accent: #97a6d8;
+  --on-accent: #0b132e;
+  --brand: #ff6501;
+  --on-brand: #121f4b;
+  --brand-text: #ff8a3d;
+  --line: rgba(159, 173, 208, 0.14);
+  --canvas: #0b132e;
+  --surface-band: rgba(18, 31, 75, 0.45);
+  --card-glass: rgba(18, 31, 75, 0.62);
+  --card-inset: rgba(11, 19, 46, 0.6);
+  --card-border: rgba(159, 173, 208, 0.14);
+  --card-border-hover: rgba(255, 138, 61, 0.45);
+  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --card-shadow: 0 18px 42px -20px rgba(3, 6, 20, 0.85), 0 2px 10px -2px rgba(3, 6, 20, 0.5);
+  --card-shadow-hover: 0 24px 48px -18px rgba(3, 6, 20, 0.9), 0 8px 24px -10px rgba(255, 101, 1, 0.22);
+  --hero-glow: radial-gradient(circle at 78% 42%, rgba(77, 98, 170, 0.22), transparent 48%),
+    radial-gradient(circle at 16% 20%, rgba(255, 101, 1, 0.08), transparent 40%);
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-card: var(--card);
