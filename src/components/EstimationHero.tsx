@@ -44,15 +44,15 @@ export default function EstimationHero() {
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden>
       <div className="sg-hero-glow absolute inset-0" />
-      <div className="absolute inset-y-0 right-0 z-10 w-full opacity-45 sm:w-[62%] sm:opacity-100">
+      <div className="sg-hero-visual absolute inset-y-0 right-0 z-10 opacity-45 sm:opacity-100">
         <EstimationCanvas onProgress={onProgress} />
       </div>
-      <div className="absolute right-6 bottom-10 z-20 hidden w-52 md:block">
-        <div className="sg-bento !p-4">
+      <div className="sg-hero-stat absolute z-20 hidden md:block">
+        <div className="sg-bento sg-hero-stat-card">
           <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-muted">
             Sample takeoff
           </p>
-          <p className="mt-1 text-3xl font-semibold tabular-nums text-brand-text">
+          <p className="sg-hero-stat-value mt-1 font-semibold tabular-nums text-brand-text">
             {money(stats.cost)}
           </p>
           <div className="mt-3 h-1 overflow-hidden rounded-full bg-line">

@@ -18,15 +18,11 @@ export default function PageHeader({
   return (
     <header className="relative overflow-hidden">
       <div className="sg-hero-glow pointer-events-none absolute inset-0" aria-hidden />
-      <div
-        className={`relative z-10 mx-auto max-w-6xl px-6 ${
-          compact ? "pt-10 pb-8 lg:pt-12 lg:pb-10" : "pt-12 pb-10 lg:pt-16 lg:pb-14"
-        }`}
-      >
+      <div className={`sg-shell sg-page-header relative z-10 ${compact ? "sg-page-header-compact" : ""}`}>
         {eyebrow ? <p className="sg-eyebrow">{eyebrow}</p> : null}
-        <h1 className={`sg-h1 max-w-3xl ${eyebrow ? "mt-3" : ""}`}>{title}</h1>
-        {lead ? <p className="sg-lead mt-4 max-w-2xl">{lead}</p> : null}
-        {actions ? <div className="mt-8 flex flex-wrap items-center gap-3">{actions}</div> : null}
+        <h1 className={`sg-h1 max-w-3xl ${eyebrow ? "sg-page-header-title" : ""}`}>{title}</h1>
+        {lead ? <p className="sg-lead sg-page-header-lead max-w-2xl">{lead}</p> : null}
+        {actions ? <div className="sg-page-header-actions flex flex-wrap items-center">{actions}</div> : null}
       </div>
     </header>
   );
