@@ -43,17 +43,21 @@ export default function EstimationHero() {
 
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden>
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_42%,rgba(34,211,238,0.07),transparent_42%)]" />
+      <div className="sg-hero-glow absolute inset-0" />
       <div className="absolute inset-y-0 right-0 z-10 w-full opacity-45 sm:w-[62%] sm:opacity-100">
         <EstimationCanvas onProgress={onProgress} />
       </div>
       <div className="absolute right-6 bottom-10 z-20 hidden w-52 md:block">
-        <div className="rounded-2xl border border-white/12 bg-white/[0.03] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-[2px]">
-          <p className="text-[10px] uppercase tracking-[0.18em] text-muted">Live estimate</p>
-          <p className="mt-1 text-3xl font-semibold tabular-nums text-amber">{money(stats.cost)}</p>
-          <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/10">
+        <div className="sg-bento !p-4">
+          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-muted">
+            Sample takeoff
+          </p>
+          <p className="mt-1 text-3xl font-semibold tabular-nums text-brand-text">
+            {money(stats.cost)}
+          </p>
+          <div className="mt-3 h-1 overflow-hidden rounded-full bg-line">
             <div
-              className="h-full rounded-full bg-cyan transition-[width] duration-150 ease-out"
+              className="h-full rounded-full bg-accent transition-[width] duration-150 ease-out"
               style={{ width: `${Math.max(2, stats.progress * 100)}%` }}
             />
           </div>
@@ -63,18 +67,18 @@ export default function EstimationHero() {
           <dl className="mt-3 space-y-1.5 text-xs">
             <div className="flex items-center justify-between gap-3">
               <dt className="text-muted">Floor area</dt>
-              <dd className="tabular-nums text-cyan">{quantity(stats.area)} sf</dd>
+              <dd className="font-medium tabular-nums text-accent">{quantity(stats.area)} sf</dd>
             </div>
             <div className="flex items-center justify-between gap-3">
               <dt className="text-muted">Steel</dt>
-              <dd className="tabular-nums text-cyan">{quantity(stats.steel)} t</dd>
+              <dd className="font-medium tabular-nums text-accent">{quantity(stats.steel)} t</dd>
             </div>
             <div className="flex items-center justify-between gap-3">
               <dt className="text-muted">MEP run</dt>
-              <dd className="tabular-nums text-cyan">{quantity(stats.mep)} lf</dd>
+              <dd className="font-medium tabular-nums text-accent">{quantity(stats.mep)} lf</dd>
             </div>
           </dl>
-          <p className="mt-3 border-t border-white/10 pt-3 text-[10px] uppercase tracking-[0.14em] text-cyan">
+          <p className="mt-3 border-t border-line pt-3 text-[10px] font-medium uppercase tracking-[0.18em] text-accent">
             {STAGES.filter((stage) => stats.progress >= stage.at).at(-1)?.label ?? "Site prep"}
           </p>
         </div>

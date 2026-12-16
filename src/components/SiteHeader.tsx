@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { AUDIENCES, PRIMARY_NAV, SERVICES } from "@/content/nav";
+import { useEffect, useState } from "react";
+import BrandLogo from "@/components/BrandLogo";
 import ThemeToggle from "@/components/ThemeToggle";
+import { AUDIENCES, PRIMARY_NAV, SERVICES } from "@/content/nav";
 
 function navClass(active: boolean) {
-  return active ? "font-medium text-cyan" : "text-muted hover:text-ink";
+  return active
+    ? "font-medium text-brand-text transition-colors"
+    : "text-muted transition-colors hover:text-ink";
 }
 
 function linksFor(href: string) {
@@ -28,24 +31,36 @@ function NavDropdown({
   label,
   active,
   items,
+  pathname,
   onNavigate,
 }: {
   href: string;
   label: string;
   active: boolean;
   items: readonly { href: string; label: string }[];
+  pathname: string;
   onNavigate?: () => void;
 }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
   if (onNavigate) {
     return (
       <li>
-        <Link href={href} className="text-ink" onClick={onNavigate}>
+        <Link href={href} className="font-medium text-ink" onClick={onNavigate}>
           {label}
         </Link>
         <ul className="mt-2 ml-3 flex flex-col gap-2 text-muted">
           {items.map((item) => (
             <li key={item.href}>
-              <Link href={item.href} onClick={onNavigate}>
+              <Link
+                href={item.href}
+                className="transition-colors hover:text-ink"
+                onClick={onNavigate}
+              >
                 {item.label}
               </Link>
             </li>
@@ -55,16 +70,44 @@ function NavDropdown({
     );
   }
 
+  function closeOnClick(event: React.MouseEvent<HTMLAnchorElement>) {
+    setMenuOpen(false);
+    event.currentTarget.blur();
+  }
+
   return (
-    <div className="group relative">
-      <Link href={href} className={navClass(active)}>
+    <div
+      className="relative"
+      onMouseEnter={() => setMenuOpen(true)}
+      onMouseLeave={() => setMenuOpen(false)}
+      onFocus={() => setMenuOpen(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setMenuOpen(false);
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          setMenuOpen(false);
+        }
+      }}
+    >
+      <Link href={href} className={navClass(active)} onClick={closeOnClick}>
         {label}
       </Link>
-      <div className="invisible absolute top-full left-0 z-50 min-w-52 pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+      <div
+        className={`absolute top-full left-0 z-50 min-w-52 pt-2 transition ${
+          menuOpen ? "visible pointer-events-auto opacity-100" : "invisible pointer-events-none opacity-0"
+        }`}
+      >
         <ul className="rounded-xl border border-line bg-card py-2 shadow-lg">
           {items.map((item) => (
             <li key={item.href}>
-              <Link href={item.href} className="block px-4 py-2 text-muted hover:bg-bg hover:text-ink">
+              <Link
+                href={item.href}
+                className="block px-4 py-2 text-muted transition-colors hover:bg-bg hover:text-ink"
+                onClick={closeOnClick}
+              >
                 {item.label}
               </Link>
             </li>
@@ -79,23 +122,25 @@ export default function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
+  const currentPath = pathname !== "/" && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+
   function active(href: string) {
-    if (href === "/services") return pathname.startsWith("/services");
-    if (href === "/who-we-serve") return pathname.startsWith("/who-we-serve");
-    return pathname === href;
+    if (href === "/services") return currentPath.startsWith("/services");
+    if (href === "/who-we-serve") return currentPath.startsWith("/who-we-serve");
+    return currentPath === href;
   }
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-card/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
-        <Link href="/" className="text-lg font-semibold tracking-tight text-ink">
-          Structguard
+        <Link href="/" className="inline-flex items-center" aria-label="StructGuard home">
+          <BrandLogo className="h-6 w-auto sm:h-7" />
         </Link>
         <div className="flex items-center gap-3">
           <ThemeToggle />
           <button
             type="button"
-            className="rounded-md border border-line px-2.5 py-1 text-sm text-ink sm:hidden"
+            className="rounded-full border border-line px-3 py-1 text-sm font-medium text-ink transition-colors hover:border-brand/60 hover:text-brand-text sm:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((value) => !value)}
@@ -122,20 +167,25 @@ export default function SiteHeader() {
                 label={item.label}
                 active={active(item.href)}
                 items={items}
+                pathname={pathname}
               />
             );
           })}
         </div>
       </nav>
       {open ? (
-        <nav id="mobile-nav" className="border-t border-line bg-card px-6 py-3 sm:hidden" aria-label="Mobile">
+        <nav id="mobile-nav" className="border-t border-line bg-card px-6 py-4 sm:hidden" aria-label="Mobile">
           <ul className="flex flex-col gap-3 text-sm">
             {PRIMARY_NAV.map((item) => {
               const items = linksFor(item.href);
               if (!items) {
                 return (
                   <li key={item.href}>
-                    <Link href={item.href} className="text-ink" onClick={() => setOpen(false)}>
+                    <Link
+                      href={item.href}
+                      className={active(item.href) ? "font-medium text-brand-text" : "text-ink"}
+                      onClick={() => setOpen(false)}
+                    >
                       {item.label}
                     </Link>
                   </li>
@@ -148,6 +198,7 @@ export default function SiteHeader() {
                   label={item.label}
                   active={active(item.href)}
                   items={items}
+                  pathname={pathname}
                   onNavigate={() => setOpen(false)}
                 />
               );

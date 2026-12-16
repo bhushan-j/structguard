@@ -86,8 +86,8 @@ export default function ThemeToggle() {
             aria-label={option.label}
             aria-pressed={active}
             onClick={() => select(option.id)}
-            className={`flex h-7 w-7 items-center justify-center rounded-full ${
-              active ? "bg-cyan text-white" : "text-muted hover:text-ink"
+            className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
+              active ? "bg-accent text-on-accent" : "text-muted hover:text-ink"
             }`}
           >
             <Icon />

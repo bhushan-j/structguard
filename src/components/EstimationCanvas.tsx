@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useLayoutEffect, useMemo, useRef } from "react";
+import { createContext, memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Edges, Grid, Line } from "@react-three/drei";
 import { Mesh, Plane, Vector3, type Group, type Material, type Object3D } from "three";
@@ -13,10 +13,65 @@ export type EstimateSnapshot = {
   mep: number;
 };
 
-const NEON = "#22d3ee";
-const ELEC = "#9ae6f5";
-const FIRE = "#e8b4ae";
-const PLUMB = "#6f9ea8";
+type ScenePalette = {
+  wire: string;
+  elec: string;
+  fire: string;
+  plumb: string;
+  glass: string;
+  glassEmissive: string;
+};
+
+const DARK_PALETTE: ScenePalette = {
+  wire: "#9db0e8",
+  elec: "#c9d1e6",
+  fire: "#ff8a3d",
+  plumb: "#6e80b3",
+  glass: "#c9d1e6",
+  glassEmissive: "#121f4b",
+};
+
+const LIGHT_PALETTE: ScenePalette = {
+  wire: "#2d4291",
+  elec: "#4a5d96",
+  fire: "#ff6501",
+  plumb: "#6e80b3",
+  glass: "#c9d1e6",
+  glassEmissive: "#121f4b",
+};
+
+const PaletteContext = createContext<ScenePalette>(DARK_PALETTE);
+
+function readIsDark() {
+  if (typeof window === "undefined") return true;
+  const theme = document.documentElement.getAttribute("data-theme");
+  if (theme === "dark") return true;
+  if (theme === "light") return false;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+function useScenePalette(): ScenePalette {
+  const [dark, setDark] = useState(readIsDark);
+
+  useEffect(() => {
+    const update = () => setDark(readIsDark());
+    update();
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    media.addEventListener("change", update);
+    const observer = new MutationObserver(update);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => {
+      media.removeEventListener("change", update);
+      observer.disconnect();
+    };
+  }, []);
+
+  return dark ? DARK_PALETTE : LIGHT_PALETTE;
+}
+
 const CYCLE_SEC = 9;
 const COST_MAX = 18.4;
 const AREA_MAX = 12400;
@@ -72,26 +127,29 @@ function floorReveal(cycle: number, index: number) {
 }
 
 function FloorPlate({ y, w, d }: { y: number; w: number; d: number }) {
+  const { wire } = useContext(PaletteContext);
   return (
     <mesh position={[0, y, 0]}>
       <boxGeometry args={[w, 0.025, d]} />
-      <meshBasicMaterial color={NEON} transparent opacity={0.07} />
-      <Edges color={NEON} threshold={15} />
+      <meshBasicMaterial color={wire} transparent opacity={0.07} />
+      <Edges color={wire} threshold={15} />
     </mesh>
   );
 }
 
 function WindowBay({ x, y, z }: { x: number; y: number; z: number }) {
+  const { wire } = useContext(PaletteContext);
   return (
     <mesh position={[x, y, z]}>
       <boxGeometry args={[0.2, 0.16, 0.012]} />
-      <meshBasicMaterial color={NEON} transparent opacity={0.28} />
-      <Edges color={NEON} threshold={15} />
+      <meshBasicMaterial color={wire} transparent opacity={0.28} />
+      <Edges color={wire} threshold={15} />
     </mesh>
   );
 }
 
 function RoofCap() {
+  const { wire, elec, fire, plumb } = useContext(PaletteContext);
   const slabW = 1.78 - (FLOOR_COUNT - 1) * 0.03;
   const slabD = 1.32 - (FLOOR_COUNT - 1) * 0.02;
   const hw = slabW / 2;
@@ -108,74 +166,74 @@ function RoofCap() {
     <group>
       <mesh position={[0, 0.02, 0]}>
         <boxGeometry args={[slabW, 0.04, slabD]} />
-        <meshBasicMaterial color={NEON} transparent opacity={0.16} />
-        <Edges color={NEON} threshold={15} />
+        <meshBasicMaterial color={wire} transparent opacity={0.16} />
+        <Edges color={wire} threshold={15} />
       </mesh>
       <mesh position={[0, 0.1, hd]}>
         <boxGeometry args={[slabW + 0.02, 0.12, 0.03]} />
-        <meshBasicMaterial color={NEON} transparent opacity={0.28} />
-        <Edges color={NEON} threshold={15} />
+        <meshBasicMaterial color={wire} transparent opacity={0.28} />
+        <Edges color={wire} threshold={15} />
       </mesh>
       <mesh position={[0, 0.1, -hd]}>
         <boxGeometry args={[slabW + 0.02, 0.12, 0.03]} />
-        <meshBasicMaterial color={NEON} transparent opacity={0.28} />
-        <Edges color={NEON} threshold={15} />
+        <meshBasicMaterial color={wire} transparent opacity={0.28} />
+        <Edges color={wire} threshold={15} />
       </mesh>
       <mesh position={[hw, 0.1, 0]}>
         <boxGeometry args={[0.03, 0.12, slabD]} />
-        <meshBasicMaterial color={NEON} transparent opacity={0.28} />
-        <Edges color={NEON} threshold={15} />
+        <meshBasicMaterial color={wire} transparent opacity={0.28} />
+        <Edges color={wire} threshold={15} />
       </mesh>
       <mesh position={[-hw, 0.1, 0]}>
         <boxGeometry args={[0.03, 0.12, slabD]} />
-        <meshBasicMaterial color={NEON} transparent opacity={0.28} />
-        <Edges color={NEON} threshold={15} />
+        <meshBasicMaterial color={wire} transparent opacity={0.28} />
+        <Edges color={wire} threshold={15} />
       </mesh>
       {[-hw, hw].map((x) =>
         [-hd, hd].map((z) => (
           <mesh key={`${x}${z}`} position={[x, 0.14, z]}>
             <boxGeometry args={[0.03, 0.16, 0.03]} />
-            <meshBasicMaterial color={NEON} transparent opacity={0.88} />
+            <meshBasicMaterial color={wire} transparent opacity={0.88} />
           </mesh>
         )),
       )}
       <mesh position={[0, 0.24, -0.12]}>
         <boxGeometry args={[0.46, 0.36, 0.38]} />
-        <meshBasicMaterial color={NEON} transparent opacity={0.1} />
-        <Edges color={NEON} threshold={15} />
+        <meshBasicMaterial color={wire} transparent opacity={0.1} />
+        <Edges color={wire} threshold={15} />
       </mesh>
       <mesh position={[0, 0.43, -0.12]}>
         <boxGeometry args={[0.5, 0.03, 0.42]} />
-        <meshBasicMaterial color={NEON} transparent opacity={0.2} />
-        <Edges color={NEON} threshold={15} />
+        <meshBasicMaterial color={wire} transparent opacity={0.2} />
+        <Edges color={wire} threshold={15} />
       </mesh>
       {[-0.16, 0, 0.16].map((x) => (
         <mesh key={`pw${x}`} position={[x, 0.28, 0.07]}>
           <boxGeometry args={[0.1, 0.09, 0.01]} />
-          <meshBasicMaterial color={NEON} transparent opacity={0.32} />
-          <Edges color={NEON} threshold={15} />
+          <meshBasicMaterial color={wire} transparent opacity={0.32} />
+          <Edges color={wire} threshold={15} />
         </mesh>
       ))}
       {[-CORE_X, CORE_X].map((x) => (
         <mesh key={`hvac${x}`} position={[x, 0.13, 0.28]}>
           <boxGeometry args={[0.22, 0.14, 0.18]} />
-          <meshBasicMaterial color={NEON} transparent opacity={0.16} />
-          <Edges color={NEON} threshold={15} />
+          <meshBasicMaterial color={wire} transparent opacity={0.16} />
+          <Edges color={wire} threshold={15} />
         </mesh>
       ))}
       <group position={[0, 0.445, -0.12]}>
         <mesh position={[0, 0.01, 0]}>
           <cylinderGeometry args={[0.028, 0.034, 0.02, 10]} />
-          <meshBasicMaterial color={NEON} transparent opacity={0.85} />
-          <Edges color={NEON} threshold={15} />
+          <meshBasicMaterial color={wire} transparent opacity={0.85} />
+          <Edges color={wire} threshold={15} />
         </mesh>
         <mesh position={[0, 0.2, 0]}>
           <cylinderGeometry args={[0.0055, 0.008, 0.36, 8]} />
-          <meshBasicMaterial color={NEON} transparent opacity={0.95} />
+          <meshBasicMaterial color={wire} transparent opacity={0.95} />
         </mesh>
         <mesh position={[0, 0.11, 0]}>
           <cylinderGeometry args={[0.011, 0.011, 0.016, 8]} />
-          <meshBasicMaterial color={NEON} transparent opacity={0.9} />
+          <meshBasicMaterial color={wire} transparent opacity={0.9} />
         </mesh>
         {[0, (2 * Math.PI) / 3, (4 * Math.PI) / 3].map((angle) => (
           <mesh
@@ -184,25 +242,25 @@ function RoofCap() {
             rotation={[0, angle, 0]}
           >
             <boxGeometry args={[0.01, 0.1, 0.036]} />
-            <meshBasicMaterial color={NEON} transparent opacity={0.55} />
-            <Edges color={NEON} threshold={15} />
+            <meshBasicMaterial color={wire} transparent opacity={0.55} />
+            <Edges color={wire} threshold={15} />
           </mesh>
         ))}
         <mesh position={[0, 0.4, 0]}>
           <cylinderGeometry args={[0.013, 0.013, 0.09, 12]} />
-          <meshBasicMaterial color={NEON} transparent opacity={0.28} />
-          <Edges color={NEON} threshold={15} />
+          <meshBasicMaterial color={wire} transparent opacity={0.28} />
+          <Edges color={wire} threshold={15} />
         </mesh>
         <mesh position={[0, 0.45, 0]}>
           <cylinderGeometry args={[0.015, 0.009, 0.012, 12]} />
-          <meshBasicMaterial color={NEON} transparent opacity={0.7} />
+          <meshBasicMaterial color={wire} transparent opacity={0.7} />
         </mesh>
         <mesh position={[0, 0.49, 0]}>
           <cylinderGeometry args={[0.0012, 0.0035, 0.06, 6]} />
-          <meshBasicMaterial color={NEON} transparent opacity={0.95} />
+          <meshBasicMaterial color={wire} transparent opacity={0.95} />
         </mesh>
       </group>
-      <Line points={parapet} color={ELEC} lineWidth={1.6} transparent opacity={0.9} />
+      <Line points={parapet} color={elec} lineWidth={1.6} transparent opacity={0.9} />
       <Line
         points={[
           [STAIR_X, 0.16, SHAFT_Z],
@@ -210,7 +268,7 @@ function RoofCap() {
           [0, 0.16, 0.28],
           [0, 0.24, -0.12],
         ]}
-        color={FIRE}
+        color={fire}
         lineWidth={1.25}
         transparent
         opacity={0.8}
@@ -221,7 +279,7 @@ function RoofCap() {
           [CORE_X, 0.16, 0.28],
           [0, 0.16, 0.28],
         ]}
-        color={ELEC}
+        color={elec}
         lineWidth={1.2}
         transparent
         opacity={0.75}
@@ -232,7 +290,7 @@ function RoofCap() {
           [0, 0.1, SHAFT_Z],
           [CORE_X, 0.1, SHAFT_Z],
         ]}
-        color={PLUMB}
+        color={plumb}
         lineWidth={1.2}
         transparent
         opacity={0.8}
@@ -242,6 +300,7 @@ function RoofCap() {
 }
 
 function FloorServices({ y, w, d }: { y: number; w: number; d: number }) {
+  const { elec, fire, plumb } = useContext(PaletteContext);
   const hw = w / 2 - 0.08;
   const hd = d / 2 - 0.08;
   const soffit = y + 0.14;
@@ -266,7 +325,7 @@ function FloorServices({ y, w, d }: { y: number; w: number; d: number }) {
 
   return (
     <group>
-      <Line points={elecLoop} color={ELEC} lineWidth={1.4} transparent opacity={0.88} />
+      <Line points={elecLoop} color={elec} lineWidth={1.4} transparent opacity={0.88} />
       {COL_Z.map((z) => (
         <Line
           key={`light${z}`}
@@ -274,7 +333,7 @@ function FloorServices({ y, w, d }: { y: number; w: number; d: number }) {
             [BAY_X[0], soffit, z * 0.5],
             [BAY_X[2], soffit, z * 0.5],
           ]}
-          color={ELEC}
+          color={elec}
           lineWidth={1.15}
           transparent
           opacity={0.78}
@@ -287,7 +346,7 @@ function FloorServices({ y, w, d }: { y: number; w: number; d: number }) {
             [x, soffit, hd],
             [x, y - 0.04, hd],
           ]}
-          color={ELEC}
+          color={elec}
           lineWidth={1.1}
           transparent
           opacity={0.75}
@@ -299,18 +358,18 @@ function FloorServices({ y, w, d }: { y: number; w: number; d: number }) {
           [CORE_X, soffit, SHAFT_Z],
           [hw, soffit, SHAFT_Z],
         ]}
-        color={ELEC}
+        color={elec}
         lineWidth={1.2}
         transparent
         opacity={0.82}
       />
-      <Line points={fireLoop} color={FIRE} lineWidth={1.4} transparent opacity={0.86} />
+      <Line points={fireLoop} color={fire} lineWidth={1.4} transparent opacity={0.86} />
       <Line
         points={[
           [STAIR_X, fireY, -fhd],
           [STAIR_X, fireY, fhd],
         ]}
-        color={FIRE}
+        color={fire}
         lineWidth={1.25}
         transparent
         opacity={0.82}
@@ -320,7 +379,7 @@ function FloorServices({ y, w, d }: { y: number; w: number; d: number }) {
           [-fhw, fireY, SHAFT_Z],
           [fhw, fireY, SHAFT_Z],
         ]}
-        color={FIRE}
+        color={fire}
         lineWidth={1.2}
         transparent
         opacity={0.78}
@@ -333,7 +392,7 @@ function FloorServices({ y, w, d }: { y: number; w: number; d: number }) {
               [x, fireY, z * 0.5],
               [x, fireY - 0.08, z * 0.5],
             ]}
-            color={FIRE}
+            color={fire}
             lineWidth={1.05}
             transparent
             opacity={0.72}
@@ -345,7 +404,7 @@ function FloorServices({ y, w, d }: { y: number; w: number; d: number }) {
           [STAIR_X, plumbY, -hd * 0.55],
           [STAIR_X, plumbY, hd * 0.55],
         ]}
-        color={PLUMB}
+        color={plumb}
         lineWidth={1.3}
         transparent
         opacity={0.86}
@@ -355,7 +414,7 @@ function FloorServices({ y, w, d }: { y: number; w: number; d: number }) {
           [STAIR_X, plumbY, SHAFT_Z],
           [CORE_X, plumbY, SHAFT_Z],
         ]}
-        color={PLUMB}
+        color={plumb}
         lineWidth={1.25}
         transparent
         opacity={0.82}
@@ -368,7 +427,7 @@ function FloorServices({ y, w, d }: { y: number; w: number; d: number }) {
             [0, plumbY, z * 0.5],
             [0, y - 0.02, z * 0.5],
           ]}
-          color={PLUMB}
+          color={plumb}
           lineWidth={1.1}
           transparent
           opacity={0.75}
@@ -379,6 +438,7 @@ function FloorServices({ y, w, d }: { y: number; w: number; d: number }) {
 }
 
 function StairRun({ x, z, y0, y1 }: { x: number; z: number; y0: number; y1: number }) {
+  const { wire } = useContext(PaletteContext);
   const halfW = 0.1;
   const halfD = 0.15;
   const mid = (y0 + y1) / 2;
@@ -393,10 +453,10 @@ function StairRun({ x, z, y0, y1 }: { x: number; z: number; y0: number; y1: numb
     <group>
       <mesh position={[x, mid, z - halfD]}>
         <boxGeometry args={[halfW * 2.2, 0.018, 0.08]} />
-        <meshBasicMaterial color={NEON} transparent opacity={0.16} />
-        <Edges color={NEON} threshold={15} />
+        <meshBasicMaterial color={wire} transparent opacity={0.16} />
+        <Edges color={wire} threshold={15} />
       </mesh>
-      <Line points={stringer} color={NEON} lineWidth={1.35} transparent opacity={0.82} />
+      <Line points={stringer} color={wire} lineWidth={1.35} transparent opacity={0.82} />
       {Array.from({ length: 4 }, (_, step) => {
         const u = (step + 1) / 5;
         const ty = y0 + 0.02 + (mid - (y0 + 0.02)) * u;
@@ -408,7 +468,7 @@ function StairRun({ x, z, y0, y1 }: { x: number; z: number; y0: number; y1: numb
               [x - halfW - 0.03, ty, tz],
               [x - halfW + 0.08, ty, tz],
             ]}
-            color={NEON}
+            color={wire}
             lineWidth={1.05}
             transparent
             opacity={0.7}
@@ -426,7 +486,7 @@ function StairRun({ x, z, y0, y1 }: { x: number; z: number; y0: number; y1: numb
               [x + halfW - 0.08, ty, tz],
               [x + halfW + 0.03, ty, tz],
             ]}
-            color={NEON}
+            color={wire}
             lineWidth={1.05}
             transparent
             opacity={0.7}
@@ -448,16 +508,17 @@ function GlassPane({
   rotation?: [number, number, number];
   size: [number, number, number];
 }) {
+  const { glass, glassEmissive } = useContext(PaletteContext);
   return (
     <mesh position={position} rotation={rotation}>
       <boxGeometry args={size} />
       <meshStandardMaterial
-        color="#c8f0f8"
+        color={glass}
         roughness={0.04}
         metalness={0.16}
         transparent
         opacity={0.46}
-        emissive="#14505c"
+        emissive={glassEmissive}
         emissiveIntensity={0.42}
       />
     </mesh>
@@ -646,8 +707,9 @@ function FinishedShell({
 }
 
 function Building({ onProgress }: { onProgress: (snapshot: EstimateSnapshot) => void }) {
+  const { wire, elec, fire, plumb } = useContext(PaletteContext);
   const root = useRef<Group>(null);
-  const wire = useRef<Group>(null);
+  const wireGroup = useRef<Group>(null);
   const floors = useRef<Group>(null);
   const columns = useRef<Group>(null);
   const facade = useRef<Group>(null);
@@ -681,8 +743,8 @@ function Building({ onProgress }: { onProgress: (snapshot: EstimateSnapshot) => 
       wireClip.copy(localWire).applyMatrix4(root.current.matrixWorld);
       finishClip.copy(localFinish).applyMatrix4(root.current.matrixWorld);
     }
-    if (finish.current > 0.02) bindClip(wire.current, wirePlanes, 1 - 0.28 * finish.current);
-    else bindClip(wire.current, [], 1);
+    if (finish.current > 0.02) bindClip(wireGroup.current, wirePlanes, 1 - 0.28 * finish.current);
+    else bindClip(wireGroup.current, [], 1);
 
     floors.current?.children.forEach((child, index) => {
       const rise = floorReveal(cycle, index);
@@ -735,10 +797,10 @@ function Building({ onProgress }: { onProgress: (snapshot: EstimateSnapshot) => 
         args={[8, 8]}
         cellSize={0.4}
         cellThickness={0.4}
-        cellColor={NEON}
+        cellColor={wire}
         sectionSize={2}
         sectionThickness={0.8}
-        sectionColor={NEON}
+        sectionColor={wire}
         fadeDistance={10}
         fadeStrength={1.4}
         infiniteGrid={false}
@@ -747,11 +809,11 @@ function Building({ onProgress }: { onProgress: (snapshot: EstimateSnapshot) => 
 
       <FinishedShell floorYs={floorYs} planes={finishPlanes} fade={finish} />
 
-      <group ref={wire}>
+      <group ref={wireGroup}>
       <mesh position={[0, 0.08, 0]}>
         <boxGeometry args={[2.4, 0.06, 1.8]} />
-        <meshBasicMaterial color={NEON} transparent opacity={0.12} />
-        <Edges color={NEON} />
+        <meshBasicMaterial color={wire} transparent opacity={0.12} />
+        <Edges color={wire} />
       </mesh>
 
       <group ref={columns} position={[0, 0.12, 0]} scale={[1, 0.04, 1]}>
@@ -759,15 +821,15 @@ function Building({ onProgress }: { onProgress: (snapshot: EstimateSnapshot) => 
           COL_Z.map((z) => (
             <mesh key={`${x}${z}`} position={[x, 1.22, z]}>
               <boxGeometry args={[0.04, 2.44, 0.04]} />
-              <meshBasicMaterial color={NEON} transparent opacity={0.85} />
+              <meshBasicMaterial color={wire} transparent opacity={0.85} />
             </mesh>
           )),
         )}
         {[STAIR_X, CORE_X].map((x) => (
           <mesh key={`shaft${x}`} position={[x, 1.22, SHAFT_Z]}>
             <boxGeometry args={[0.3, 2.44, 0.42]} />
-            <meshBasicMaterial color={NEON} transparent opacity={0.05} />
-            <Edges color={NEON} threshold={15} />
+            <meshBasicMaterial color={wire} transparent opacity={0.05} />
+            <Edges color={wire} threshold={15} />
           </mesh>
         ))}
       </group>
@@ -787,13 +849,13 @@ function Building({ onProgress }: { onProgress: (snapshot: EstimateSnapshot) => 
               {COL_Z.map((z) => (
                 <mesh key={`x${z}`} position={[0, 0, z]}>
                   <boxGeometry args={[w - 0.16, 0.02, 0.02]} />
-                  <meshBasicMaterial color={NEON} transparent opacity={0.55} />
+                  <meshBasicMaterial color={wire} transparent opacity={0.55} />
                 </mesh>
               ))}
               {COL_X.map((x) => (
                 <mesh key={`z${x}`} position={[x, 0, 0]}>
                   <boxGeometry args={[0.02, 0.02, d - 0.16]} />
-                  <meshBasicMaterial color={NEON} transparent opacity={0.55} />
+                  <meshBasicMaterial color={wire} transparent opacity={0.55} />
                 </mesh>
               ))}
             </group>
@@ -813,8 +875,8 @@ function Building({ onProgress }: { onProgress: (snapshot: EstimateSnapshot) => 
             {[-0.27, 0.27].map((z) => (
               <mesh key={`s${z}`} position={[FLOOR_W0 / 2, 0, z]} rotation={[0, Math.PI / 2, 0]}>
                 <boxGeometry args={[0.2, 0.16, 0.012]} />
-                <meshBasicMaterial color={NEON} transparent opacity={0.28} />
-                <Edges color={NEON} threshold={15} />
+                <meshBasicMaterial color={wire} transparent opacity={0.28} />
+                <Edges color={wire} threshold={15} />
               </mesh>
             ))}
           </group>
@@ -827,7 +889,7 @@ function Building({ onProgress }: { onProgress: (snapshot: EstimateSnapshot) => 
             [CORE_X + 0.08, 0, SHAFT_Z],
             [CORE_X + 0.08, 2.44, SHAFT_Z],
           ]}
-          color={ELEC}
+          color={elec}
           lineWidth={1.5}
           transparent
           opacity={0.92}
@@ -837,7 +899,7 @@ function Building({ onProgress }: { onProgress: (snapshot: EstimateSnapshot) => 
             [CORE_X - 0.08, 0, SHAFT_Z],
             [CORE_X - 0.08, 2.44, SHAFT_Z],
           ]}
-          color={ELEC}
+          color={elec}
           lineWidth={1.25}
           transparent
           opacity={0.8}
@@ -847,7 +909,7 @@ function Building({ onProgress }: { onProgress: (snapshot: EstimateSnapshot) => 
             [STAIR_X + 0.08, 0, SHAFT_Z],
             [STAIR_X + 0.08, 2.44, SHAFT_Z],
           ]}
-          color={FIRE}
+          color={fire}
           lineWidth={1.5}
           transparent
           opacity={0.9}
@@ -857,7 +919,7 @@ function Building({ onProgress }: { onProgress: (snapshot: EstimateSnapshot) => 
             [CORE_X, 0, SHAFT_Z + 0.12],
             [CORE_X, 2.44, SHAFT_Z + 0.12],
           ]}
-          color={FIRE}
+          color={fire}
           lineWidth={1.35}
           transparent
           opacity={0.84}
@@ -867,7 +929,7 @@ function Building({ onProgress }: { onProgress: (snapshot: EstimateSnapshot) => 
             [STAIR_X - 0.08, 0, SHAFT_Z],
             [STAIR_X - 0.08, 2.44, SHAFT_Z],
           ]}
-          color={PLUMB}
+          color={plumb}
           lineWidth={1.45}
           transparent
           opacity={0.9}
@@ -877,7 +939,7 @@ function Building({ onProgress }: { onProgress: (snapshot: EstimateSnapshot) => 
             [STAIR_X, 0, SHAFT_Z + 0.12],
             [STAIR_X, 2.44, SHAFT_Z + 0.12],
           ]}
-          color={PLUMB}
+          color={plumb}
           lineWidth={1.25}
           transparent
           opacity={0.8}
@@ -921,6 +983,8 @@ function CameraRig() {
 }
 
 function EstimationCanvas({ onProgress }: { onProgress: (snapshot: EstimateSnapshot) => void }) {
+  const palette = useScenePalette();
+
   return (
     <Canvas
       dpr={[1, 1.5]}
@@ -932,12 +996,14 @@ function EstimationCanvas({ onProgress }: { onProgress: (snapshot: EstimateSnaps
         gl.localClippingEnabled = true;
       }}
     >
-      <CameraRig />
-      <hemisphereLight args={["#d7e4ee", "#1c1914", 0.75]} />
-      <ambientLight intensity={0.28} />
-      <directionalLight position={[4.2, 6.2, 5.2]} intensity={1.35} color="#fff3e0" />
-      <pointLight position={[2, 4, 3]} intensity={0.45} color={NEON} />
-      <Building onProgress={onProgress} />
+      <PaletteContext.Provider value={palette}>
+        <CameraRig />
+        <hemisphereLight args={["#dbeafe", "#121f4b", 0.78]} />
+        <ambientLight intensity={0.28} />
+        <directionalLight position={[4.2, 6.2, 5.2]} intensity={1.35} color="#fff7ed" />
+        <pointLight position={[2, 4, 3]} intensity={0.45} color={palette.wire} />
+        <Building onProgress={onProgress} />
+      </PaletteContext.Provider>
     </Canvas>
   );
 }

@@ -1,17 +1,12 @@
 import type { NextConfig } from "next";
 
+const basePath = process.env.BASE_PATH?.replace(/\/+$/, "") || "";
+
 const nextConfig: NextConfig = {
-  async redirects() {
-    return [
-      { source: "/services/estimation", destination: "/services#estimation", permanent: false },
-      { source: "/services/bim", destination: "/services#bim", permanent: false },
-      {
-        source: "/services/project-management",
-        destination: "/services#project-management",
-        permanent: false,
-      },
-    ];
-  },
+  output: "export",
+  trailingSlash: true,
+  images: { unoptimized: true },
+  ...(basePath ? { basePath } : {}),
 };
 
 export default nextConfig;

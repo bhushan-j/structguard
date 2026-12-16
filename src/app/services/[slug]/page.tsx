@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!resolved) return {};
   return {
     title: `${resolved.leaf.title} | Structguard`,
-    description: resolved.parent.headline,
+    description: resolved.leaf.summary,
   };
 }
 
