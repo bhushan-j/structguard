@@ -13,59 +13,47 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <main>
-      <PageHeader
-        eyebrow="Services"
-        title="Takeoff, models, and controls for the same project."
-        compact
-      />
+      <PageHeader title="Takeoff, models, and controls for the same project." compact />
 
       <nav
-        className="sticky top-[3.25rem] z-30 bg-bg/85 backdrop-blur-md sm:top-[6.35rem]"
+        className="sticky top-[3.25rem] z-30 border-b border-line bg-bg/95 sm:top-[6.35rem]"
         aria-label="On this page"
       >
-        <div className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-6 py-3 text-sm">
+        <div className="sg-shell flex gap-[var(--phi-space-4)] overflow-x-auto py-3 text-sm">
           {SERVICES.map((service) => (
             <a
               key={service.slug}
               href={`#${service.slug}`}
-              className="shrink-0 rounded-full border border-line bg-card/70 px-3.5 py-1.5 text-muted transition-colors hover:border-brand/60 hover:text-ink"
+              className="shrink-0 text-muted underline-offset-4 transition-colors hover:text-ink hover:underline"
             >
               {service.title}
             </a>
           ))}
           <a
             href="#how-we-work"
-            className="shrink-0 rounded-full border border-line bg-card/70 px-3.5 py-1.5 text-muted transition-colors hover:border-brand/60 hover:text-ink"
+            className="shrink-0 text-muted underline-offset-4 transition-colors hover:text-ink hover:underline"
           >
             How we work
           </a>
         </div>
-        <div className="sg-subtle-seam mx-auto max-w-6xl" aria-hidden />
       </nav>
 
-      <section className="py-10 lg:py-14">
-        <div className="mx-auto max-w-6xl space-y-6 px-6">
+      <section className="sg-section">
+        <div className="sg-shell space-y-[var(--phi-space-5)]">
           {SERVICES.map((service) => (
-            <article key={service.slug} id={service.slug} className="sg-bento scroll-mt-36">
-              <div className="grid items-center gap-8 lg:grid-cols-3">
-                <div className="sg-bento-inset flex items-center justify-center py-4">
+            <article key={service.slug} id={service.slug} className="sg-panel scroll-mt-36">
+              <div className="grid items-center gap-[var(--phi-space-5)] lg:grid-cols-3">
+                <div className="flex items-center justify-center py-4">
                   <ServiceMark slug={service.slug} className="mx-auto" />
                 </div>
                 <div className="lg:col-span-2">
-                  <div>
-                    <h2 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-                      {service.title}
-                    </h2>
-                    <p className="mt-2 text-lg font-medium text-ink">{service.headline}</p>
-                    <p className="sg-body mt-2">{service.story}</p>
-                    <p className="mt-2 text-sm text-ink/85">{service.audience}</p>
-                  </div>
-                  <ul className="mt-6 grid gap-2.5 text-sm text-ink sm:grid-cols-2">
+                  <h2 className="sg-h2">{service.title}</h2>
+                  <p className="mt-2 text-lg font-medium text-ink">{service.headline}</p>
+                  <p className="sg-body mt-2">{service.story}</p>
+                  <p className="mt-2 text-sm text-ink/85">{service.audience}</p>
+                  <ul className="sg-list mt-[var(--phi-space-4)] grid text-sm text-ink sm:grid-cols-2 sm:gap-x-[var(--phi-space-4)]">
                     {service.offerings.map((item) => (
-                      <li key={item.name} className="sg-bento-inset flex items-start gap-2.5 py-2.5">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
-                        <span>{item.name}</span>
-                      </li>
+                      <li key={item.name}>{item.name}</li>
                     ))}
                   </ul>
                 </div>
@@ -75,9 +63,9 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <section id="how-we-work" className="sg-band-alt scroll-mt-36 py-12 lg:py-16">
-        <div className="mx-auto max-w-6xl px-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <section id="how-we-work" className="sg-band-alt scroll-mt-36 sg-section">
+        <div className="sg-shell">
+          <div className="flex flex-col gap-[var(--phi-space-3)] sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="sg-h2">How an engagement runs</h2>
               <p className="sg-body mt-2">
@@ -88,9 +76,9 @@ export default function ServicesPage() {
               Request a proposal
             </Link>
           </div>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-[var(--phi-space-5)] grid gap-[var(--phi-space-4)] sm:grid-cols-2 lg:grid-cols-4">
             {ENGAGEMENT_STEPS.map((step) => (
-              <div key={step.title} className="sg-bento">
+              <div key={step.title} className="sg-panel">
                 <h3 className="sg-h3">{step.title}</h3>
                 <p className="sg-body mt-2">{step.detail}</p>
               </div>
