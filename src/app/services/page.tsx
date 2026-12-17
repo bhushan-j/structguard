@@ -16,7 +16,7 @@ export default function ServicesPage() {
       <PageHeader title="Takeoff, models, and controls for the same project." compact />
 
       <nav
-        className="sticky top-[3.25rem] z-30 border-b border-line bg-bg/95 sm:top-[6.35rem]"
+        className="sticky top-[3.25rem] z-30 border-b border-line bg-chrome sm:top-[6.35rem]"
         aria-label="On this page"
       >
         <div className="sg-shell flex gap-[var(--phi-space-4)] overflow-x-auto py-3 text-sm">

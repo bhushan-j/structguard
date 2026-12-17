@@ -31,7 +31,7 @@ export default function WhoWeServePage() {
               className="sg-panel-link group"
             >
               <div>
-                <h2 className="sg-h2 transition-colors group-hover:text-brand-text">
+                <h2 className="sg-h2 transition-colors group-hover:text-accent">
                   {audience.title}
                 </h2>
                 <p className="sg-body mt-3">{audience.summary}</p>

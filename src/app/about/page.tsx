@@ -62,7 +62,7 @@ export default function AboutPage() {
                 <dd className="mt-1 font-medium tabular-nums">
                   <a
                     href={CONTACT.phoneHref}
-                    className="text-brand-text transition-colors hover:underline"
+                    className="sg-link"
                   >
                     {CONTACT.phone}
                   </a>

@@ -64,7 +64,7 @@ export default async function AudiencePage({ params }: Props) {
                 return (
                   <li key={leaf.slug}>
                     <Link href={`/services/${leaf.slug}`} className="group block">
-                      <span className="sg-h3 block transition-colors group-hover:text-brand-text">
+                      <span className="sg-h3 block transition-colors group-hover:text-accent">
                         {leaf.title}
                       </span>
                       <span className="sg-body mt-1 block">{leaf.summary}</span>

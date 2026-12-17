@@ -2,7 +2,7 @@
 
 import { createContext, memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Edges, Grid, Line } from "@react-three/drei";
+import { ContactShadows, Edges, Environment, Grid, Line } from "@react-three/drei";
 import { Mesh, Plane, Vector3, type Group, type Material, type Object3D } from "three";
 
 export type EstimateSnapshot = {
@@ -20,24 +20,78 @@ type ScenePalette = {
   plumb: string;
   glass: string;
   glassEmissive: string;
+  glassEmissiveIntensity: number;
+  envMapIntensity: number;
+  grid: string;
+  sky: string;
+  ground: string;
+  fill: string;
+  key: string;
+  spot: string;
+  shadow: string;
+  env: number;
+  exposure: number;
+  ambient: number;
+  hemi: number;
+  keyIntensity: number;
+  fillIntensity: number;
+  spotIntensity: number;
+  pointIntensity: number;
+  shadowOpacity: number;
 };
 
 const DARK_PALETTE: ScenePalette = {
-  wire: "#97a6d8",
-  elec: "#c9d1e6",
+  wire: "#9ec2ff",
+  elec: "#7eb6ff",
   fire: "#ff8a3d",
-  plumb: "#6e80b3",
-  glass: "#c9d1e6",
-  glassEmissive: "#121f4b",
+  plumb: "#5aa8ff",
+  glass: "#d7e6ff",
+  glassEmissive: "#3d7dff",
+  glassEmissiveIntensity: 0.1,
+  envMapIntensity: 1.05,
+  grid: "#234178",
+  sky: "#c5d4f4",
+  ground: "#0b2354",
+  fill: "#6fa0ff",
+  key: "#f4f8ff",
+  spot: "#dce8ff",
+  shadow: "#061028",
+  env: 0.38,
+  exposure: 1.08,
+  ambient: 0.2,
+  hemi: 0.42,
+  keyIntensity: 1.45,
+  fillIntensity: 0.38,
+  spotIntensity: 0.55,
+  pointIntensity: 0.28,
+  shadowOpacity: 0.28,
 };
 
 const LIGHT_PALETTE: ScenePalette = {
-  wire: "#2c4186",
-  elec: "#4a5d96",
+  wire: "#0d60ff",
+  elec: "#499cf9",
   fire: "#ff6501",
-  plumb: "#6e80b3",
-  glass: "#c9d1e6",
-  glassEmissive: "#121f4b",
+  plumb: "#6fa0ff",
+  glass: "#e8f0ff",
+  glassEmissive: "#0d60ff",
+  glassEmissiveIntensity: 0.06,
+  envMapIntensity: 1.2,
+  grid: "#c3d2f2",
+  sky: "#ffffff",
+  ground: "#e8efff",
+  fill: "#8fb4ff",
+  key: "#ffffff",
+  spot: "#f4f8ff",
+  shadow: "#8a9bb8",
+  env: 0.48,
+  exposure: 1.02,
+  ambient: 0.38,
+  hemi: 0.5,
+  keyIntensity: 1.7,
+  fillIntensity: 0.28,
+  spotIntensity: 0.42,
+  pointIntensity: 0.22,
+  shadowOpacity: 0.18,
 };
 
 const PaletteContext = createContext<ScenePalette>(DARK_PALETTE);
@@ -77,17 +131,20 @@ const COST_MAX = 18.4;
 const AREA_MAX = 12400;
 const STEEL_MAX = 86;
 const MEP_MAX = 1240;
+const PHI = 1.6180339887;
 const FLOOR_COUNT = 6;
-const FLOOR_H = 0.38;
-const BASE_Y = 0.34;
-const FLOOR_W0 = 1.78;
-const FLOOR_D0 = 1.32;
-const COL_X = [-0.78, 0, 0.78] as const;
-const COL_Z = [-0.54, 0.54] as const;
-const BAY_X = [-0.52, 0, 0.52] as const;
-const STAIR_X = -0.52;
-const CORE_X = 0.52;
+const FLOOR_H = 1 / (PHI * PHI);
+const BASE_Y = 1 / (PHI * PHI * PHI);
+const FLOOR_W0 = PHI;
+const FLOOR_D0 = 1;
+const COL_X = [-FLOOR_W0 / 2 + 0.11, 0, FLOOR_W0 / 2 - 0.11] as const;
+const COL_Z = [-FLOOR_D0 / 2 + 0.11, FLOOR_D0 / 2 - 0.11] as const;
+const BAY_X = [-FLOOR_W0 / (2 * PHI), 0, FLOOR_W0 / (2 * PHI)] as const;
+const STAIR_X = -FLOOR_W0 / (2 * PHI);
+const CORE_X = FLOOR_W0 / (2 * PHI);
 const SHAFT_Z = 0;
+const COL_H = BASE_Y + (FLOOR_COUNT - 1) * FLOOR_H + 0.16 - 0.12;
+const COL_MID = 0.12 + COL_H / 2;
 const CONCRETE = "#d2c6b6";
 const CONCRETE_DARK = "#b7aea4";
 const GLASS = "#9fd4e0";
@@ -113,8 +170,8 @@ function bindClip(object: Object3D | null, planes: Plane[], dim = 1) {
   });
 }
 
-function floorSize(index: number) {
-  return { w: FLOOR_W0 - index * 0.03, d: FLOOR_D0 - index * 0.02 };
+function floorSize(_index: number) {
+  return { w: FLOOR_W0, d: FLOOR_D0 };
 }
 
 function constructionProgress(elapsed: number) {
@@ -150,10 +207,11 @@ function WindowBay({ x, y, z }: { x: number; y: number; z: number }) {
 
 function RoofCap() {
   const { wire, elec, fire, plumb } = useContext(PaletteContext);
-  const slabW = 1.78 - (FLOOR_COUNT - 1) * 0.03;
-  const slabD = 1.32 - (FLOOR_COUNT - 1) * 0.02;
+  const slabW = FLOOR_W0;
+  const slabD = FLOOR_D0;
   const hw = slabW / 2;
   const hd = slabD / 2;
+  const parapetT = 0.03;
   const parapet: [number, number, number][] = [
     [-hw, 0.12, -hd],
     [hw, 0.12, -hd],
@@ -169,30 +227,30 @@ function RoofCap() {
         <meshBasicMaterial color={wire} transparent opacity={0.16} />
         <Edges color={wire} threshold={15} />
       </mesh>
-      <mesh position={[0, 0.1, hd]}>
-        <boxGeometry args={[slabW + 0.02, 0.12, 0.03]} />
+      <mesh position={[0, 0.1, hd - parapetT / 2]}>
+        <boxGeometry args={[slabW, 0.12, parapetT]} />
         <meshBasicMaterial color={wire} transparent opacity={0.28} />
         <Edges color={wire} threshold={15} />
       </mesh>
-      <mesh position={[0, 0.1, -hd]}>
-        <boxGeometry args={[slabW + 0.02, 0.12, 0.03]} />
+      <mesh position={[0, 0.1, -hd + parapetT / 2]}>
+        <boxGeometry args={[slabW, 0.12, parapetT]} />
         <meshBasicMaterial color={wire} transparent opacity={0.28} />
         <Edges color={wire} threshold={15} />
       </mesh>
-      <mesh position={[hw, 0.1, 0]}>
-        <boxGeometry args={[0.03, 0.12, slabD]} />
+      <mesh position={[hw - parapetT / 2, 0.1, 0]}>
+        <boxGeometry args={[parapetT, 0.12, slabD]} />
         <meshBasicMaterial color={wire} transparent opacity={0.28} />
         <Edges color={wire} threshold={15} />
       </mesh>
-      <mesh position={[-hw, 0.1, 0]}>
-        <boxGeometry args={[0.03, 0.12, slabD]} />
+      <mesh position={[-hw + parapetT / 2, 0.1, 0]}>
+        <boxGeometry args={[parapetT, 0.12, slabD]} />
         <meshBasicMaterial color={wire} transparent opacity={0.28} />
         <Edges color={wire} threshold={15} />
       </mesh>
-      {[-hw, hw].map((x) =>
-        [-hd, hd].map((z) => (
+      {COL_X.map((x) =>
+        COL_Z.map((z) => (
           <mesh key={`${x}${z}`} position={[x, 0.14, z]}>
-            <boxGeometry args={[0.03, 0.16, 0.03]} />
+            <boxGeometry args={[0.04, 0.16, 0.04]} />
             <meshBasicMaterial color={wire} transparent opacity={0.88} />
           </mesh>
         )),
@@ -214,14 +272,14 @@ function RoofCap() {
           <Edges color={wire} threshold={15} />
         </mesh>
       ))}
-      {[-CORE_X, CORE_X].map((x) => (
-        <mesh key={`hvac${x}`} position={[x, 0.13, 0.28]}>
+      {[STAIR_X, CORE_X].map((x) => (
+        <mesh key={`hvac${x}`} position={[x, 0.13, hd - 0.18]}>
           <boxGeometry args={[0.22, 0.14, 0.18]} />
           <meshBasicMaterial color={wire} transparent opacity={0.16} />
           <Edges color={wire} threshold={15} />
         </mesh>
       ))}
-      <group position={[0, 0.445, -0.12]}>
+      <group position={[0, 0.445, -0.12]} scale={[1, 0.5, 1]}>
         <mesh position={[0, 0.01, 0]}>
           <cylinderGeometry args={[0.028, 0.034, 0.02, 10]} />
           <meshBasicMaterial color={wire} transparent opacity={0.85} />
@@ -264,8 +322,8 @@ function RoofCap() {
       <Line
         points={[
           [STAIR_X, 0.16, SHAFT_Z],
-          [STAIR_X, 0.16, 0.28],
-          [0, 0.16, 0.28],
+          [STAIR_X, 0.16, hd - 0.18],
+          [0, 0.16, hd - 0.18],
           [0, 0.24, -0.12],
         ]}
         color={fire}
@@ -276,8 +334,8 @@ function RoofCap() {
       <Line
         points={[
           [CORE_X, 0.16, SHAFT_Z],
-          [CORE_X, 0.16, 0.28],
-          [0, 0.16, 0.28],
+          [CORE_X, 0.16, hd - 0.18],
+          [0, 0.16, hd - 0.18],
         ]}
         color={elec}
         lineWidth={1.2}
@@ -508,18 +566,22 @@ function GlassPane({
   rotation?: [number, number, number];
   size: [number, number, number];
 }) {
-  const { glass, glassEmissive } = useContext(PaletteContext);
+  const { glass, glassEmissive, envMapIntensity, glassEmissiveIntensity } = useContext(PaletteContext);
   return (
     <mesh position={position} rotation={rotation}>
       <boxGeometry args={size} />
-      <meshStandardMaterial
+      <meshPhysicalMaterial
         color={glass}
-        roughness={0.04}
-        metalness={0.16}
+        roughness={0.05}
+        metalness={0.04}
+        transmission={0.62}
+        thickness={0.42}
+        ior={1.48}
         transparent
-        opacity={0.46}
+        opacity={1}
+        envMapIntensity={envMapIntensity}
         emissive={glassEmissive}
-        emissiveIntensity={0.42}
+        emissiveIntensity={glassEmissiveIntensity}
       />
     </mesh>
   );
@@ -537,8 +599,8 @@ function FinishedShell({
   const group = useRef<Group>(null);
   const top = floorSize(FLOOR_COUNT - 1);
   const roofY = floorYs[FLOOR_COUNT - 1] + 0.16;
-  const colH = 2.44;
-  const colMid = 0.12 + colH / 2;
+  const colH = COL_H;
+  const colMid = COL_MID;
 
   useFrame(() => {
     const t = fade.current;
@@ -550,7 +612,7 @@ function FinishedShell({
   return (
     <group ref={group} visible={false}>
       <mesh position={[0, 0.08, 0]}>
-        <boxGeometry args={[2.2, 0.08, 1.6]} />
+        <boxGeometry args={[FLOOR_W0 * PHI * 0.85, 0.08, FLOOR_D0 * PHI * 0.85]} />
         <meshStandardMaterial color={CONCRETE} roughness={0.9} metalness={0.04} />
       </mesh>
       {floorYs.map((y, index) => {
@@ -642,18 +704,30 @@ function FinishedShell({
         <boxGeometry args={[top.w, 0.05, top.d]} />
         <meshStandardMaterial color={CONCRETE} roughness={0.84} metalness={0.05} />
       </mesh>
-      <mesh position={[0, roofY + 0.1, top.d / 2]}>
-        <boxGeometry args={[top.w + 0.02, 0.12, 0.04]} />
+      <mesh position={[0, roofY + 0.1, top.d / 2 - 0.02]}>
+        <boxGeometry args={[top.w, 0.12, 0.04]} />
         <meshStandardMaterial color={CONCRETE_DARK} roughness={0.8} />
       </mesh>
-      <mesh position={[0, roofY + 0.1, -top.d / 2]}>
-        <boxGeometry args={[top.w + 0.02, 0.12, 0.04]} />
+      <mesh position={[0, roofY + 0.1, -top.d / 2 + 0.02]}>
+        <boxGeometry args={[top.w, 0.12, 0.04]} />
         <meshStandardMaterial color={CONCRETE_DARK} roughness={0.8} />
       </mesh>
-      <mesh position={[-top.w / 2, roofY + 0.1, 0]}>
+      <mesh position={[-top.w / 2 + 0.02, roofY + 0.1, 0]}>
         <boxGeometry args={[0.04, 0.12, top.d]} />
         <meshStandardMaterial color={CONCRETE_DARK} roughness={0.8} />
       </mesh>
+      <mesh position={[top.w / 2 - 0.02, roofY + 0.1, 0]}>
+        <boxGeometry args={[0.04, 0.12, top.d]} />
+        <meshStandardMaterial color={CONCRETE_DARK} roughness={0.8} />
+      </mesh>
+      {COL_X.map((x) =>
+        COL_Z.map((z) => (
+          <mesh key={`rcap${x}${z}`} position={[x, roofY + 0.12, z]}>
+            <boxGeometry args={[0.075, 0.16, 0.075]} />
+            <meshStandardMaterial color={CONCRETE_DARK} roughness={0.78} metalness={0.08} />
+          </mesh>
+        )),
+      )}
       <mesh position={[0, roofY + 0.26, -0.12]}>
         <boxGeometry args={[0.46, 0.36, 0.38]} />
         <meshStandardMaterial color={CONCRETE_DARK} roughness={0.78} metalness={0.06} />
@@ -662,11 +736,15 @@ function FinishedShell({
         <boxGeometry args={[0.5, 0.03, 0.42]} />
         <meshStandardMaterial color={CONCRETE} roughness={0.82} />
       </mesh>
-      <mesh position={[STAIR_X, roofY + 0.14, 0.28]}>
+      <mesh position={[STAIR_X, roofY + 0.14, top.d / 2 - 0.18]}>
         <boxGeometry args={[0.22, 0.14, 0.18]} />
         <meshStandardMaterial color={METAL} roughness={0.45} metalness={0.4} />
       </mesh>
-      <group position={[0, roofY + 0.465, -0.12]}>
+      <mesh position={[CORE_X, roofY + 0.14, top.d / 2 - 0.18]}>
+        <boxGeometry args={[0.22, 0.14, 0.18]} />
+        <meshStandardMaterial color={METAL} roughness={0.45} metalness={0.4} />
+      </mesh>
+      <group position={[0, roofY + 0.465, -0.12]} scale={[1, 0.5, 1]}>
         <mesh position={[0, 0.01, 0]}>
           <cylinderGeometry args={[0.028, 0.034, 0.02, 10]} />
           <meshStandardMaterial color={METAL} roughness={0.35} metalness={0.65} />
@@ -707,7 +785,7 @@ function FinishedShell({
 }
 
 function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) => void }) {
-  const { wire, elec, fire, plumb } = useContext(PaletteContext);
+  const { wire, elec, fire, plumb, grid } = useContext(PaletteContext);
   const root = useRef<Group>(null);
   const wireGroup = useRef<Group>(null);
   const floors = useRef<Group>(null);
@@ -775,7 +853,7 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
     if (roof.current) {
       const roofRise = Math.min(1, Math.max(0, (cycle - 0.72) / 0.12));
       roof.current.visible = roofRise > 0.04;
-      roof.current.scale.setScalar(0.4 + roofRise * 0.6);
+      roof.current.scale.set(1, Math.max(0.12, roofRise), 1);
     }
 
     const quantized = cycle >= 1 ? 1 : Math.round(cycle * 50) / 50;
@@ -792,17 +870,17 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
   });
 
   return (
-    <group ref={root} position={[0.35, -0.68, 0]} scale={0.88}>
+    <group ref={root} position={[0.22, -0.78, 0]} scale={1.05}>
       <Grid
-        args={[8, 8]}
-        cellSize={0.4}
-        cellThickness={0.4}
-        cellColor={wire}
+        args={[6, 6]}
+        cellSize={0.5}
+        cellThickness={0.22}
+        cellColor={grid}
         sectionSize={2}
-        sectionThickness={0.8}
-        sectionColor={wire}
-        fadeDistance={10}
-        fadeStrength={1.4}
+        sectionThickness={0.4}
+        sectionColor={grid}
+        fadeDistance={6.5}
+        fadeStrength={2.4}
         infiniteGrid={false}
         position={[0, 0, 0]}
       />
@@ -811,7 +889,7 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
 
       <group ref={wireGroup}>
       <mesh position={[0, 0.08, 0]}>
-        <boxGeometry args={[2.4, 0.06, 1.8]} />
+        <boxGeometry args={[FLOOR_W0 * PHI * 0.9, 0.06, FLOOR_D0 * PHI * 0.9]} />
         <meshBasicMaterial color={wire} transparent opacity={0.12} />
         <Edges color={wire} />
       </mesh>
@@ -819,15 +897,15 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
       <group ref={columns} position={[0, 0.12, 0]} scale={[1, 0.04, 1]}>
         {COL_X.map((x) =>
           COL_Z.map((z) => (
-            <mesh key={`${x}${z}`} position={[x, 1.22, z]}>
-              <boxGeometry args={[0.04, 2.44, 0.04]} />
+            <mesh key={`${x}${z}`} position={[x, COL_H / 2, z]}>
+              <boxGeometry args={[0.04, COL_H, 0.04]} />
               <meshBasicMaterial color={wire} transparent opacity={0.85} />
             </mesh>
           )),
         )}
         {[STAIR_X, CORE_X].map((x) => (
-          <mesh key={`shaft${x}`} position={[x, 1.22, SHAFT_Z]}>
-            <boxGeometry args={[0.3, 2.44, 0.42]} />
+          <mesh key={`shaft${x}`} position={[x, COL_H / 2, SHAFT_Z]}>
+            <boxGeometry args={[0.3, COL_H, 0.42]} />
             <meshBasicMaterial color={wire} transparent opacity={0.05} />
             <Edges color={wire} threshold={15} />
           </mesh>
@@ -887,7 +965,7 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
         <Line
           points={[
             [CORE_X + 0.08, 0, SHAFT_Z],
-            [CORE_X + 0.08, 2.44, SHAFT_Z],
+            [CORE_X + 0.08, COL_H, SHAFT_Z],
           ]}
           color={elec}
           lineWidth={1.5}
@@ -897,7 +975,7 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
         <Line
           points={[
             [CORE_X - 0.08, 0, SHAFT_Z],
-            [CORE_X - 0.08, 2.44, SHAFT_Z],
+            [CORE_X - 0.08, COL_H, SHAFT_Z],
           ]}
           color={elec}
           lineWidth={1.25}
@@ -907,7 +985,7 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
         <Line
           points={[
             [STAIR_X + 0.08, 0, SHAFT_Z],
-            [STAIR_X + 0.08, 2.44, SHAFT_Z],
+            [STAIR_X + 0.08, COL_H, SHAFT_Z],
           ]}
           color={fire}
           lineWidth={1.5}
@@ -917,7 +995,7 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
         <Line
           points={[
             [CORE_X, 0, SHAFT_Z + 0.12],
-            [CORE_X, 2.44, SHAFT_Z + 0.12],
+            [CORE_X, COL_H, SHAFT_Z + 0.12],
           ]}
           color={fire}
           lineWidth={1.35}
@@ -927,7 +1005,7 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
         <Line
           points={[
             [STAIR_X - 0.08, 0, SHAFT_Z],
-            [STAIR_X - 0.08, 2.44, SHAFT_Z],
+            [STAIR_X - 0.08, COL_H, SHAFT_Z],
           ]}
           color={plumb}
           lineWidth={1.45}
@@ -937,7 +1015,7 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
         <Line
           points={[
             [STAIR_X, 0, SHAFT_Z + 0.12],
-            [STAIR_X, 2.44, SHAFT_Z + 0.12],
+            [STAIR_X, COL_H, SHAFT_Z + 0.12],
           ]}
           color={plumb}
           lineWidth={1.25}
@@ -962,7 +1040,7 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
         })}
       </group>
 
-      <group ref={roof} position={[0, floorYs[FLOOR_COUNT - 1] + 0.16, 0]} scale={0.55}>
+      <group ref={roof} position={[0, floorYs[FLOOR_COUNT - 1] + 0.16, 0]}>
         <RoofCap />
       </group>
       </group>
@@ -972,14 +1050,92 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
 
 function CameraRig() {
   const camera = useThree((state) => state.camera);
+  const width = useThree((state) => state.size.width);
+  const height = useThree((state) => state.size.height);
+  const target = useMemo(() => new Vector3(-0.52, 0.28, 0), []);
+  const home = useMemo(() => new Vector3(), []);
+  const pointer = useRef({ x: 0, y: 0 });
+
+  useEffect(() => {
+    const onMove = (event: PointerEvent) => {
+      pointer.current.x = (event.clientX / window.innerWidth) * 2 - 1;
+      pointer.current.y = (event.clientY / window.innerHeight) * 2 - 1;
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, []);
 
   useLayoutEffect(() => {
-    camera.position.set(3.9, 2.45, 6.7);
-    camera.lookAt(0, 0.9, 0);
+    const aspect = width / Math.max(1, height);
+    const fovDeg = aspect >= PHI ? 28 : aspect < 0.9 ? 34 : 30;
+    camera.fov = fovDeg;
+    const fov = (fovDeg * Math.PI) / 180;
+    const pad = 1.28;
+    const dist = Math.max(
+      (1.70 * pad) / Math.tan(fov / 2),
+      (1.30 * pad) / (Math.tan(fov / 2) * aspect),
+    );
+    const yaw = 0.68;
+    const pitch = 0.28;
+    home.set(
+      target.x + dist * Math.sin(yaw) * Math.cos(pitch),
+      target.y + dist * Math.sin(pitch),
+      target.z + dist * Math.cos(yaw) * Math.cos(pitch),
+    );
+    camera.position.copy(home);
+    camera.lookAt(target);
     camera.updateProjectionMatrix();
-  }, [camera]);
+  }, [camera, height, home, target, width]);
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    const px = pointer.current.x;
+    const py = pointer.current.y;
+    camera.position.set(
+      home.x + Math.sin(t * 0.16) * 0.02 + px * 0.05,
+      home.y + Math.sin(t * 0.12) * 0.004,
+      home.z + Math.cos(t * 0.16) * 0.015 - Math.abs(px) * 0.015,
+    );
+    camera.lookAt(target.x + px * 0.015, target.y, target.z);
+  });
 
   return null;
+}
+
+function SceneAtmosphere() {
+  const palette = useContext(PaletteContext);
+  const { gl } = useThree();
+
+  useLayoutEffect(() => {
+    gl.setClearColor(0x000000, 0);
+    gl.toneMappingExposure = palette.exposure;
+  }, [gl, palette.exposure]);
+
+  return (
+    <>
+      <Environment preset="city" environmentIntensity={palette.env} />
+      <hemisphereLight args={[palette.sky, palette.ground, palette.hemi]} />
+      <ambientLight intensity={palette.ambient} />
+      <directionalLight position={[4.8, 6.6, 3.8]} intensity={palette.keyIntensity} color={palette.key} />
+      <directionalLight position={[-3.6, 2.2, -2.1]} intensity={palette.fillIntensity} color={palette.fill} />
+      <spotLight
+        position={[1.8, 4.4, 3.6]}
+        angle={0.55}
+        penumbra={0.7}
+        intensity={palette.spotIntensity}
+        color={palette.spot}
+      />
+      <pointLight position={[0.2, 2.8, 2.4]} intensity={palette.pointIntensity} color={palette.wire} />
+      <ContactShadows
+        position={[0.22, -0.82, 0]}
+        opacity={palette.shadowOpacity}
+        color={palette.shadow}
+        scale={10}
+        blur={2.6}
+        far={6}
+      />
+    </>
+  );
 }
 
 function EstimationCanvas({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) => void }) {
@@ -987,21 +1143,20 @@ function EstimationCanvas({ onProgress }: { onProgress?: (snapshot: EstimateSnap
 
   return (
     <Canvas
-      dpr={[1, 1.5]}
+      dpr={[1, 2]}
       frameloop="always"
-      camera={{ position: [3.9, 2.45, 6.7], fov: 34 }}
+      camera={{ position: [PHI * 1.7, PHI * 0.92, PHI * 2.1], fov: 38, near: 0.1, far: 40 }}
+      style={{ pointerEvents: "none" }}
       gl={{ antialias: true, alpha: true, powerPreference: "default", localClippingEnabled: true }}
       onCreated={({ gl }) => {
         gl.setClearColor(0x000000, 0);
         gl.localClippingEnabled = true;
+        gl.toneMappingExposure = palette.exposure;
       }}
     >
       <PaletteContext.Provider value={palette}>
         <CameraRig />
-        <hemisphereLight args={["#dbeafe", "#121f4b", 0.78]} />
-        <ambientLight intensity={0.28} />
-        <directionalLight position={[4.2, 6.2, 5.2]} intensity={1.35} color="#fff7ed" />
-        <pointLight position={[2, 4, 3]} intensity={0.45} color={palette.wire} />
+        <SceneAtmosphere />
         <Building onProgress={onProgress} />
       </PaletteContext.Provider>
     </Canvas>

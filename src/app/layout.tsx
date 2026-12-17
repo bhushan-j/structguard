@@ -28,9 +28,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
       </head>
-      <body className="min-h-screen bg-bg text-ink antialiased">
+      <body className="flex min-h-dvh flex-col bg-bg text-ink antialiased">
         <SiteHeader />
-        {children}
+        <div className="flex flex-1 flex-col">{children}</div>
         <SiteFooter />
       </body>
     </html>

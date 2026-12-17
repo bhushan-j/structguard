@@ -10,7 +10,7 @@ const EstimationCanvas = dynamic(() => import("@/components/EstimationCanvas"), 
 export default function EstimationHero() {
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden>
-      <div className="sg-hero-visual absolute inset-0">
+      <div className="sg-hero-visual">
         <EstimationCanvas />
       </div>
       <div className="sg-hero-scrim absolute inset-0" />

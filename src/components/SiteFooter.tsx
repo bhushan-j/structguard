@@ -4,7 +4,7 @@ import { CONTACT, PRIMARY_NAV } from "@/content/nav";
 
 export default function SiteFooter() {
   return (
-    <footer className="sg-band-alt">
+    <footer className="sg-chrome-footer relative z-10">
       <div className="sg-subtle-seam mx-auto max-w-6xl" aria-hidden />
       <div className="mx-auto flex max-w-6xl flex-col gap-5 px-6 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1.5">

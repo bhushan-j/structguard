@@ -1,9 +1,8 @@
 @import "tailwindcss";
 
 /*
-  Structural φ color + geometry.
-  Anti-slop: no glow, no glass cards, no pill CTAs, no Instrument Serif,
-  no decorative arrows, no hero overlays, Syne + Source Sans 3.
+  Color: Aveen-inspired electric blue / white / black, with logo orange as brand.
+  Geometry stays Structural φ. Anti-slop: no glow, no glass cards, no pill CTAs.
 */
 :root {
   --phi: 1.6180339887;
@@ -27,68 +26,109 @@
   --phi-leading-tight: 1.191;
   --phi-major: 61.803398875%;
   --phi-minor: 38.196601125%;
+  --sg-chrome-top: 3.65rem;
+  --sg-chrome-bottom: 8rem;
 
-  --bg: #f4f4f7;
+  --bg: #f5f8ff;
   --card: #ffffff;
-  --text: #121f4b;
-  --muted: #313f6d;
-  --accent: #2c4186;
+  --text: #111111;
+  --muted: #4b5568;
+  --accent: #0b50d6;
   --on-accent: #ffffff;
   --brand: #ff6501;
-  --on-brand: #121f4b;
-  --brand-text: #bd4a00;
-  --line: rgba(18, 31, 75, 0.12);
-  --canvas: #e8eaf0;
-  --surface-band: rgba(18, 31, 75, 0.04);
-  --hero-scrim: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--bg) 92%, transparent) 0%,
-    color-mix(in srgb, var(--bg) 72%, transparent) 38%,
-    transparent 68%
+  --on-brand: #111111;
+  --brand-text: #c24100;
+  --line: color-mix(in srgb, #0d60ff 14%, transparent);
+  --canvas: #eef3ff;
+  --surface-band: #e8efff;
+  --chrome: color-mix(in srgb, #0d60ff 10%, #ffffff);
+  --header-fill: linear-gradient(
+    180deg,
+    color-mix(in srgb, #0d60ff 16%, #ffffff) 0%,
+    color-mix(in srgb, #0d60ff 8%, #ffffff) 100%
+  );
+  --footer-fill: color-mix(in srgb, #0d60ff 8%, #eef3ff);
+  --hero-fill: linear-gradient(
+    180deg,
+    color-mix(in srgb, #0d60ff 8%, #ffffff) 0%,
+    color-mix(in srgb, #0d60ff 8%, #eef3ff) 100%
+  );
+  --hero-scrim: none;
+  --page-scrim: linear-gradient(
+    180deg,
+    color-mix(in srgb, #0d60ff 22%, transparent) 0%,
+    color-mix(in srgb, #0d60ff 8%, transparent) 52%,
+    var(--bg) 100%
   );
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0b132e;
-    --card: #121f4b;
-    --text: #edeff7;
-    --muted: #9da7c8;
-    --accent: #97a6d8;
-    --on-accent: #0b132e;
+    --bg: #0b2354;
+    --card: #0b2354;
+    --text: #ffffff;
+    --muted: #8b95ab;
+    --accent: #6fa0ff;
+    --on-accent: #0b2354;
     --brand: #ff6501;
-    --on-brand: #121f4b;
+    --on-brand: #111111;
     --brand-text: #ff8a3d;
-    --line: rgba(159, 173, 208, 0.18);
-    --canvas: #0b132e;
-    --surface-band: rgba(18, 31, 75, 0.45);
-    --hero-scrim: linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--bg) 88%, transparent) 0%,
-      color-mix(in srgb, var(--bg) 55%, transparent) 42%,
-      transparent 72%
+    --line: color-mix(in srgb, #6fa0ff 22%, transparent);
+    --canvas: #091530;
+    --surface-band: #0b2966;
+    --chrome: color-mix(in srgb, #0d60ff 38%, #0b2354);
+    --header-fill: linear-gradient(
+      180deg,
+      color-mix(in srgb, #0d60ff 48%, #0b2354) 0%,
+      color-mix(in srgb, #0d60ff 28%, #0b2354) 100%
+    );
+    --footer-fill: color-mix(in srgb, #0d60ff 26%, #0b2354);
+    --hero-fill: linear-gradient(
+      180deg,
+      color-mix(in srgb, #0d60ff 28%, #0b2354) 0%,
+      color-mix(in srgb, #0d60ff 26%, #0b2354) 100%
+    );
+    --hero-scrim: none;
+    --page-scrim: linear-gradient(
+      180deg,
+      color-mix(in srgb, #0d60ff 48%, transparent) 0%,
+      color-mix(in srgb, #0d60ff 14%, transparent) 52%,
+      var(--bg) 100%
     );
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #0b132e;
-  --card: #121f4b;
-  --text: #edeff7;
-  --muted: #9da7c8;
-  --accent: #97a6d8;
-  --on-accent: #0b132e;
+  --bg: #0b2354;
+  --card: #0b2354;
+  --text: #ffffff;
+  --muted: #8b95ab;
+  --accent: #6fa0ff;
+  --on-accent: #0b2354;
   --brand: #ff6501;
-  --on-brand: #121f4b;
+  --on-brand: #111111;
   --brand-text: #ff8a3d;
-  --line: rgba(159, 173, 208, 0.18);
-  --canvas: #0b132e;
-  --surface-band: rgba(18, 31, 75, 0.45);
-  --hero-scrim: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--bg) 88%, transparent) 0%,
-    color-mix(in srgb, var(--bg) 55%, transparent) 42%,
-    transparent 72%
+  --line: color-mix(in srgb, #6fa0ff 22%, transparent);
+  --canvas: #091530;
+  --surface-band: #0b2966;
+  --chrome: color-mix(in srgb, #0d60ff 38%, #0b2354);
+  --header-fill: linear-gradient(
+    180deg,
+    color-mix(in srgb, #0d60ff 48%, #0b2354) 0%,
+    color-mix(in srgb, #0d60ff 28%, #0b2354) 100%
+  );
+  --footer-fill: color-mix(in srgb, #0d60ff 26%, #0b2354);
+  --hero-fill: linear-gradient(
+    180deg,
+    color-mix(in srgb, #0d60ff 28%, #0b2354) 0%,
+    color-mix(in srgb, #0d60ff 26%, #0b2354) 100%
+  );
+  --hero-scrim: none;
+  --page-scrim: linear-gradient(
+    180deg,
+    color-mix(in srgb, #0d60ff 48%, transparent) 0%,
+    color-mix(in srgb, #0d60ff 14%, transparent) 52%,
+    var(--bg) 100%
   );
 }
 
@@ -104,6 +144,7 @@
   --color-brand-text: var(--brand-text);
   --color-line: var(--line);
   --color-canvas: var(--canvas);
+  --color-chrome: var(--chrome);
   --font-sans: var(--font-body);
 }
 
@@ -131,9 +172,22 @@ body {
     background: var(--surface-band);
   }
 
+  .sg-chrome-header {
+    background: var(--header-fill);
+  }
+
+  .sg-chrome-header:has([data-nav-open="true"]),
+  .sg-chrome-header:has(#mobile-nav) {
+    z-index: 60;
+  }
+
+  .sg-chrome-footer {
+    background: var(--footer-fill);
+  }
+
   .sg-subtle-seam {
     height: 1px;
-    background: var(--line);
+    background: color-mix(in srgb, var(--line) 45%, transparent);
   }
 
   .sg-panel {
@@ -152,16 +206,7 @@ body {
   }
 
   .sg-panel-link:hover {
-    border-top-color: var(--brand);
-  }
-
-  .sg-brand-mark {
-    font-family: var(--font-display), Syne, sans-serif;
-    font-size: clamp(var(--phi-text-xl), 5vw, var(--phi-text-2xl));
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: var(--phi-leading-tight);
-    color: var(--text);
+    border-top-color: var(--accent);
   }
 
   .sg-h1 {
@@ -242,7 +287,7 @@ body {
     align-items: center;
     justify-content: center;
     border-radius: var(--phi-radius);
-    border: 1px solid color-mix(in srgb, var(--text) 25%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--text));
     color: var(--text);
     font-size: var(--phi-text-sm);
     font-weight: 600;
@@ -251,8 +296,8 @@ body {
   }
 
   .sg-btn-secondary:hover {
-    border-color: var(--brand);
-    color: var(--brand-text);
+    border-color: var(--accent);
+    color: var(--accent);
   }
 
   .sg-btn-secondary:focus-visible {
@@ -266,7 +311,7 @@ body {
   }
 
   .sg-link:hover {
-    color: var(--brand-text);
+    color: color-mix(in srgb, var(--accent) 80%, var(--text));
     text-decoration: underline;
   }
 
@@ -277,26 +322,28 @@ body {
   }
 
   .sg-hero {
-    min-height: min(100vw / var(--phi), 49.47rem);
+    z-index: 1;
+    min-height: 0;
+    overflow: visible;
+    background: var(--hero-fill);
   }
 
   .sg-hero-inner {
-    min-height: min(100vw / var(--phi), 49.47rem);
+    min-height: 0;
     padding-block: var(--phi-space-6);
   }
 
   .sg-hero-copy {
-    max-width: min(36rem, 100%);
+    max-width: min(32rem, 100%);
   }
 
   .sg-hero-title {
-    margin-top: var(--phi-space-3);
     max-width: 18ch;
   }
 
   .sg-hero-lead {
     margin-top: var(--phi-space-3);
-    max-width: 42ch;
+    max-width: 36ch;
   }
 
   .sg-hero-actions {
@@ -305,13 +352,23 @@ body {
   }
 
   .sg-hero-visual {
-    width: 100%;
-    height: 100%;
-    opacity: 0.55;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .sg-hero-visual * {
+    pointer-events: none;
   }
 
   .sg-hero-scrim {
     background: var(--hero-scrim);
+  }
+
+  .sg-page-scrim {
+    background: var(--page-scrim);
   }
 
   .sg-section {
@@ -339,10 +396,6 @@ body {
   .sg-page-header-compact {
     padding-top: var(--phi-space-4);
     padding-bottom: var(--phi-space-3);
-  }
-
-  .sg-page-header-title {
-    margin-top: var(--phi-space-2);
   }
 
   .sg-page-header-lead {
@@ -374,8 +427,12 @@ body {
 }
 
 @media (min-width: 640px) {
-  .sg-hero-visual {
-    opacity: 1;
+  :root {
+    --sg-chrome-top: 6.4rem;
+  }
+
+  .sg-hero-copy {
+    max-width: min(32rem, 44%);
   }
 
   .sg-link-grid {
@@ -530,18 +587,4 @@ body {
 .mark-playhead {
   animation: mark-playhead var(--mark-c, 3.2s) linear infinite;
   animation-delay: var(--mark-cd, 0s);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mark-measure,
-  .mark-fill,
-  .mark-row,
-  .mark-pipe,
-  .mark-duct,
-  .mark-beam,
-  .mark-clash,
-  .mark-gantt,
-  .mark-playhead {
-    animation: none !important;
-  }
 }

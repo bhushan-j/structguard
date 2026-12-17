@@ -32,7 +32,7 @@ export default function ContactPage() {
                 <dt className="sg-label">Phone (US)</dt>
                 <dd className="mt-1.5 text-lg font-medium tabular-nums">
                   <a
-                    className="text-brand-text transition-colors hover:underline"
+                    className="sg-link"
                     href={CONTACT.phoneHref}
                   >
                     {CONTACT.phone}

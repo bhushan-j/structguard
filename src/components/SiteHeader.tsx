@@ -9,7 +9,7 @@ import { AUDIENCES, PRIMARY_NAV, SERVICES } from "@/content/nav";
 
 function navClass(active: boolean) {
   return active
-    ? "font-medium text-brand-text transition-colors"
+    ? "font-medium text-accent transition-colors"
     : "text-muted transition-colors hover:text-ink";
 }
 
@@ -78,6 +78,7 @@ function NavDropdown({
   return (
     <div
       className="relative"
+      data-nav-open={menuOpen ? "true" : undefined}
       onMouseEnter={() => setMenuOpen(true)}
       onMouseLeave={() => setMenuOpen(false)}
       onFocus={() => setMenuOpen(true)}
@@ -100,12 +101,12 @@ function NavDropdown({
           menuOpen ? "visible pointer-events-auto opacity-100" : "invisible pointer-events-none opacity-0"
         }`}
       >
-        <ul className="border border-line bg-card py-2">
+        <ul className="border border-line bg-chrome py-2">
           {items.map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
-                className="block px-4 py-2 text-muted transition-colors hover:bg-bg hover:text-ink"
+                className="block px-4 py-2 text-muted transition-colors hover:bg-accent/10 hover:text-ink"
                 onClick={closeOnClick}
               >
                 {item.label}
@@ -131,7 +132,7 @@ export default function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-card/90 backdrop-blur">
+    <header className="sg-chrome-header sticky top-0 z-10 border-b border-line">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
         <Link href="/" className="inline-flex items-center" aria-label="StructGuard home">
           <BrandLogo className="h-6 w-auto sm:h-7" />
@@ -140,7 +141,7 @@ export default function SiteHeader() {
           <ThemeToggle />
           <button
             type="button"
-            className="border border-line px-3 py-1 text-sm font-medium text-ink transition-colors hover:border-brand/60 hover:text-brand-text sm:hidden"
+            className="border border-line px-3 py-1 text-sm font-medium text-ink transition-colors hover:border-accent/60 hover:text-accent sm:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((value) => !value)}
@@ -174,7 +175,7 @@ export default function SiteHeader() {
         </div>
       </nav>
       {open ? (
-        <nav id="mobile-nav" className="border-t border-line bg-card px-6 py-4 sm:hidden" aria-label="Mobile">
+        <nav id="mobile-nav" className="border-t border-line bg-chrome px-6 py-4 sm:hidden" aria-label="Mobile">
           <ul className="flex flex-col gap-3 text-sm">
             {PRIMARY_NAV.map((item) => {
               const items = linksFor(item.href);
@@ -183,7 +184,7 @@ export default function SiteHeader() {
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className={active(item.href) ? "font-medium text-brand-text" : "text-ink"}
+                      className={active(item.href) ? "font-medium text-accent" : "text-ink"}
                       onClick={() => setOpen(false)}
                     >
                       {item.label}

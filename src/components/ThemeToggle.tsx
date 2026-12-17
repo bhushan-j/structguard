@@ -70,7 +70,7 @@ export default function ThemeToggle() {
   }
 
   return (
-    <div className="flex border border-line bg-card p-0.5" role="group" aria-label="Color theme">
+    <div className="flex border border-line bg-chrome p-0.5" role="group" aria-label="Color theme">
       {OPTIONS.map((option) => {
         const Icon = option.icon;
         const active = choice === option.id;
