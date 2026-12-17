@@ -3,7 +3,7 @@
 import { createContext, memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Edges, Environment, Grid, Line } from "@react-three/drei";
-import { Mesh, Plane, Vector3, type Group, type Material, type Object3D } from "three";
+import { Mesh, PerspectiveCamera, Plane, Vector3, type Group, type Material, type Object3D } from "three";
 
 export type EstimateSnapshot = {
   progress: number;
@@ -170,7 +170,7 @@ function bindClip(object: Object3D | null, planes: Plane[], dim = 1) {
   });
 }
 
-function floorSize(_index: number) {
+function floorSize() {
   return { w: FLOOR_W0, d: FLOOR_D0 };
 }
 
@@ -597,7 +597,7 @@ function FinishedShell({
   fade: { current: number };
 }) {
   const group = useRef<Group>(null);
-  const top = floorSize(FLOOR_COUNT - 1);
+  const top = floorSize();
   const roofY = floorYs[FLOOR_COUNT - 1] + 0.16;
   const colH = COL_H;
   const colMid = COL_MID;
@@ -616,7 +616,7 @@ function FinishedShell({
         <meshStandardMaterial color={CONCRETE} roughness={0.9} metalness={0.04} />
       </mesh>
       {floorYs.map((y, index) => {
-        const { w, d } = floorSize(index);
+        const { w, d } = floorSize();
         return (
           <mesh key={`slab${y}`} position={[0, y, 0]}>
             <boxGeometry args={[w, 0.045, d]} />
@@ -914,14 +914,14 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
 
       <group ref={floors}>
         {floorYs.map((y, index) => {
-          const { w, d } = floorSize(index);
+          const { w, d } = floorSize();
           return <FloorPlate key={y} y={-0.15} w={w} d={d} />;
         })}
       </group>
 
       <group ref={beams}>
         {floorYs.map((y, index) => {
-          const { w, d } = floorSize(index);
+          const { w, d } = floorSize();
           return (
             <group key={y} position={[0, y + 0.02, 0]} scale={0.04}>
               {COL_Z.map((z) => (
@@ -1035,7 +1035,7 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
 
       <group ref={electrical}>
         {floorYs.map((y, index) => {
-          const { w, d } = floorSize(index);
+          const { w, d } = floorSize();
           return <FloorServices key={y} y={y - 0.08} w={w} d={d} />;
         })}
       </group>
@@ -1049,7 +1049,7 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
 }
 
 function CameraRig() {
-  const camera = useThree((state) => state.camera);
+  const camera = useThree((state) => state.camera as PerspectiveCamera);
   const width = useThree((state) => state.size.width);
   const height = useThree((state) => state.size.height);
   const target = useMemo(() => new Vector3(-0.52, 0.28, 0), []);
@@ -1090,7 +1090,6 @@ function CameraRig() {
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     const px = pointer.current.x;
-    const py = pointer.current.y;
     camera.position.set(
       home.x + Math.sin(t * 0.16) * 0.02 + px * 0.05,
       home.y + Math.sin(t * 0.12) * 0.004,
