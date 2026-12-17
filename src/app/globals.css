@@ -399,3 +399,149 @@ body {
     padding-bottom: var(--phi-space-4);
   }
 }
+
+@keyframes mark-measure {
+  0% { stroke-dashoffset: 120; }
+  37% { stroke-dashoffset: 40; }
+  68% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 120; }
+}
+
+@keyframes mark-fill {
+  0% { transform: scaleX(0.25); opacity: 0.3; }
+  28% { transform: scaleX(0.85); opacity: 0.8; }
+  61% { transform: scaleX(0.45); opacity: 0.5; }
+  100% { transform: scaleX(0.25); opacity: 0.3; }
+}
+
+@keyframes mark-row {
+  0% { opacity: 0.35; transform: translateX(10px); }
+  40% { opacity: 1; transform: translateX(0); }
+  73% { opacity: 0.6; transform: translateX(4px); }
+  100% { opacity: 0.35; transform: translateX(10px); }
+}
+
+@keyframes mark-pipe {
+  0% { transform: translateX(20px); }
+  22% { transform: translateX(-6px); }
+  58% { transform: translateX(-22px); }
+  81% { transform: translateX(8px); }
+  100% { transform: translateX(20px); }
+}
+
+@keyframes mark-duct {
+  0% { transform: translateX(-32px); }
+  31% { transform: translateX(14px); }
+  54% { transform: translateX(-4px); }
+  79% { transform: translateX(24px); }
+  100% { transform: translateX(-32px); }
+}
+
+@keyframes mark-beam {
+  0% { transform: translateY(-24px); opacity: 0.35; }
+  26% { transform: translateY(0); opacity: 1; }
+  63% { transform: translateY(-10px); opacity: 0.7; }
+  100% { transform: translateY(-24px); opacity: 0.35; }
+}
+
+@keyframes mark-clash {
+  0%, 18% { opacity: 0; transform: scale(0.5); }
+  24%, 41% { opacity: 1; transform: scale(1); }
+  48%, 70% { opacity: 0.15; transform: scale(0.7); }
+  78%, 92% { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 0; transform: scale(0.5); }
+}
+
+@keyframes mark-gantt {
+  0% { transform: scaleX(0.2); }
+  33% { transform: scaleX(1); }
+  52% { transform: scaleX(0.62); }
+  84% { transform: scaleX(0.9); }
+  100% { transform: scaleX(0.2); }
+}
+
+@keyframes mark-playhead {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(150px); }
+}
+
+.mark-measure {
+  stroke-dasharray: 120;
+  animation: mark-measure var(--mark-a, 2.8s) linear infinite;
+  animation-delay: var(--mark-ad, 0s);
+}
+
+.mark-fill {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: mark-fill var(--mark-b, 2.4s) linear infinite;
+  animation-delay: var(--mark-bd, 0s);
+}
+
+.mark-row {
+  animation: mark-row var(--mark-c, 3.2s) linear infinite;
+  animation-delay: var(--mark-cd, 0s);
+}
+
+.mark-pipe {
+  animation: mark-pipe var(--mark-b, 3s) linear infinite;
+  animation-delay: var(--mark-bd, 0s);
+}
+
+.mark-duct {
+  animation: mark-duct var(--mark-a, 3.4s) linear infinite;
+  animation-delay: var(--mark-ad, 0s);
+}
+
+.mark-beam {
+  animation: mark-beam var(--mark-c, 3.6s) linear infinite;
+  animation-delay: var(--mark-cd, 0s);
+}
+
+.mark-clash {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mark-clash var(--mark-d, 2.2s) linear infinite;
+  animation-delay: var(--mark-dd, 0s);
+}
+
+.mark-gantt {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: mark-gantt var(--mark-a, 3s) linear infinite;
+  animation-delay: var(--mark-ad, 0s);
+}
+
+.mark-gantt-2 {
+  animation-duration: var(--mark-b, 3.4s);
+  animation-delay: var(--mark-bd, -0.4s);
+}
+
+.mark-gantt-3 {
+  animation-duration: var(--mark-c, 2.6s);
+  animation-delay: var(--mark-cd, -0.8s);
+}
+
+.mark-gantt-4 {
+  animation-duration: var(--mark-d, 3.8s);
+  animation-delay: var(--mark-dd, -0.2s);
+}
+
+.mark-playhead {
+  animation: mark-playhead var(--mark-c, 3.2s) linear infinite;
+  animation-delay: var(--mark-cd, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark-measure,
+  .mark-fill,
+  .mark-row,
+  .mark-pipe,
+  .mark-duct,
+  .mark-beam,
+  .mark-clash,
+  .mark-gantt,
+  .mark-playhead {
+    animation: none !important;
+  }
+}
