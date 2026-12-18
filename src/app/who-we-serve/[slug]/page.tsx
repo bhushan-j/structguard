@@ -42,11 +42,12 @@ export default async function AudiencePage({ params }: Props) {
             </Link>
           </>
         }
+        compact
       />
 
-      <section className="sg-band-alt sg-section">
-        <div className="sg-shell grid gap-[var(--phi-space-5)] lg:grid-cols-5">
-          <div className="sg-panel space-y-[var(--phi-space-3)] lg:col-span-3">
+      <section className="sg-section">
+        <div className="sg-shell sg-split">
+          <div className="sg-panel space-y-[var(--phi-space-3)]">
             <h2 className="sg-h2">How we support your team</h2>
             {detailParagraphs.map((paragraph) => (
               <p key={paragraph} className="sg-prose">
@@ -55,7 +56,7 @@ export default async function AudiencePage({ params }: Props) {
             ))}
           </div>
 
-          <div className="sg-panel lg:col-span-2">
+          <div className="sg-panel">
             <h2 className="sg-h2">Relevant services</h2>
             <ul className="sg-list mt-[var(--phi-space-4)]">
               {audience.links.map((leafSlug) => {

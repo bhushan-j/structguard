@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Offices from "@/components/Offices";
 import PageHeader from "@/components/PageHeader";
 import { CONTACT, OFFICES } from "@/content/nav";
 
@@ -23,11 +24,12 @@ export default function AboutPage() {
             </Link>
           </>
         }
+        compact
       />
 
-      <section className="sg-band-alt sg-section">
-        <div className="sg-shell grid gap-[var(--phi-space-5)] lg:grid-cols-3">
-          <div className="sg-stack lg:col-span-2">
+      <section className="sg-section">
+        <div className="sg-shell sg-split">
+          <div className="sg-stack">
             <p className="sg-lead">
               Structguard Construction Services LLP is a pre-construction consulting practice. We
               produce quantity takeoffs, coordinated BIM models, and project controls so general
@@ -48,10 +50,10 @@ export default function AboutPage() {
 
           <aside className="sg-panel">
             <h2 className="sg-h2">Direct contact</h2>
-            <dl className="mt-[var(--phi-space-4)] space-y-[var(--phi-space-3)] text-sm">
+            <dl className="mt-[var(--phi-space-4)] space-y-[var(--phi-space-3)]">
               <div>
                 <dt className="sg-label">Email</dt>
-                <dd className="mt-1 font-medium">
+                <dd className="mt-[var(--phi-space-1)] font-medium">
                   <a href={`mailto:${CONTACT.email}`} className="sg-link">
                     {CONTACT.email}
                   </a>
@@ -59,7 +61,7 @@ export default function AboutPage() {
               </div>
               <div>
                 <dt className="sg-label">Phone (US)</dt>
-                <dd className="mt-1 font-medium tabular-nums">
+                <dd className="mt-[var(--phi-space-1)] font-medium tabular-nums">
                   <a
                     href={CONTACT.phoneHref}
                     className="sg-link"
@@ -68,16 +70,12 @@ export default function AboutPage() {
                   </a>
                 </dd>
               </div>
-              <div>
-                <dt className="sg-label">Offices</dt>
-                <dd className="mt-1 text-ink">
-                  {OFFICES.map((office) => `${office.city}, ${office.country}`).join("; ")}
-                </dd>
-              </div>
             </dl>
           </aside>
         </div>
       </section>
+
+      <Offices />
     </main>
   );
 }

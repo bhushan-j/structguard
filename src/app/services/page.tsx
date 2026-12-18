@@ -15,26 +15,18 @@ export default function ServicesPage() {
     <main>
       <PageHeader title="Takeoff, models, and controls for the same project." compact />
 
-      <nav
-        className="sticky top-[3.25rem] z-30 border-b border-line bg-chrome sm:top-[6.35rem]"
-        aria-label="On this page"
-      >
-        <div className="sg-shell flex gap-[var(--phi-space-4)] overflow-x-auto py-3 text-sm">
-          {SERVICES.map((service) => (
-            <a
-              key={service.slug}
-              href={`#${service.slug}`}
-              className="shrink-0 text-muted underline-offset-4 transition-colors hover:text-ink hover:underline"
-            >
-              {service.title}
+      <nav className="sticky top-[var(--sg-chrome-top)] z-30" aria-label="On this page">
+        <div className="sg-shell flex py-[var(--phi-space-2)]">
+          <div className="sg-nav-pill flex overflow-x-auto">
+            {SERVICES.map((service) => (
+              <a key={service.slug} href={`#${service.slug}`} className="shrink-0 text-muted transition-colors">
+                {service.title}
+              </a>
+            ))}
+            <a href="#how-we-work" className="shrink-0 text-muted transition-colors">
+              How we work
             </a>
-          ))}
-          <a
-            href="#how-we-work"
-            className="shrink-0 text-muted underline-offset-4 transition-colors hover:text-ink hover:underline"
-          >
-            How we work
-          </a>
+          </div>
         </div>
       </nav>
 
@@ -42,16 +34,16 @@ export default function ServicesPage() {
         <div className="sg-shell space-y-[var(--phi-space-5)]">
           {SERVICES.map((service) => (
             <article key={service.slug} id={service.slug} className="sg-panel scroll-mt-36">
-              <div className="grid items-center gap-[var(--phi-space-5)] lg:grid-cols-3">
-                <div className="flex items-center justify-center py-4">
+              <div className="sg-split sg-split-start items-start">
+                <div className="flex items-center justify-center py-[var(--phi-space-2)]">
                   <ServiceMark slug={service.slug} className="mx-auto" />
                 </div>
-                <div className="lg:col-span-2">
+                <div>
                   <h2 className="sg-h2">{service.title}</h2>
-                  <p className="mt-2 text-lg font-medium text-ink">{service.headline}</p>
-                  <p className="sg-body mt-2">{service.story}</p>
-                  <p className="mt-2 text-sm text-ink/85">{service.audience}</p>
-                  <ul className="sg-list mt-[var(--phi-space-4)] grid text-sm text-ink sm:grid-cols-2 sm:gap-x-[var(--phi-space-4)]">
+                  <p className="mt-[var(--phi-space-2)] font-medium text-ink">{service.headline}</p>
+                  <p className="sg-body mt-[var(--phi-space-2)]">{service.story}</p>
+                  <p className="sg-body mt-[var(--phi-space-2)]">{service.audience}</p>
+                  <ul className="mt-[var(--phi-space-3)] grid sm:grid-cols-2 gap-y-[var(--phi-space-1)] sm:gap-x-[var(--phi-space-4)]">
                     {service.offerings.map((item) => (
                       <li key={item.name}>{item.name}</li>
                     ))}
@@ -63,7 +55,7 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <section id="how-we-work" className="sg-band-alt scroll-mt-36 sg-section">
+      <section id="how-we-work" className="scroll-mt-36 sg-section">
         <div className="sg-shell">
           <div className="flex flex-col gap-[var(--phi-space-3)] sm:flex-row sm:items-end sm:justify-between">
             <div>

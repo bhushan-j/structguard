@@ -6,6 +6,16 @@ export const CONTACT = {
 
 export const OFFICES = [
   {
+    id: "usa" as const,
+    iso: "840",
+    country: "United States of America",
+    city: "Blue Bell, PA",
+    lines: ["2607 Buckeye Circle", "Blue Bell, PA 19422", "United States of America"],
+    coordinates: [-75.2663, 40.1523] as [number, number],
+  },
+  {
+    id: "india" as const,
+    iso: "356",
     country: "India",
     city: "Pune",
     lines: [
@@ -13,19 +23,9 @@ export const OFFICES = [
       "Baner, Pune, MH 411045",
       "India",
     ],
-    query: "418 Platinum 9, Pashan-Sus Road, Baner, Pune, Maharashtra 411045, India",
+    coordinates: [73.7868, 18.5596] as [number, number],
   },
-  {
-    country: "United States of America",
-    city: "Blue Bell, PA",
-    lines: ["2607 Buckeye Circle", "Blue Bell, PA 19422", "United States of America"],
-    query: "2607 Buckeye Circle, Blue Bell, PA 19422",
-  },
-].map((office) => ({
-  ...office,
-  map: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(office.query)}`,
-  embed: `https://maps.google.com/maps?q=${encodeURIComponent(office.query)}&z=15&output=embed`,
-}));
+];
 
 export const EMAIL_CHECKLIST = [
   "Drawing set (PDF, CAD, native model, or point cloud for scan to BIM)",

@@ -1,9 +1,35 @@
 @import "tailwindcss";
 
 /*
-  Color: Aveen-inspired electric blue / white / black, with logo orange as brand.
-  Geometry stays Structural φ. Anti-slop: no glow, no glass cards, no pill CTAs.
+  Logo triad: navy #1F2A44, white #FFFFFF, hi-vis orange #FF6A13.
+  Both themes use that set. Geometry stays Structural φ.
+  Type is Nunito Sans — rounded geometric, close to the wordmark.
 */
+
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --card { syntax: "<color>"; inherits: true; initial-value: #e8ecf2; }
+@property --text { syntax: "<color>"; inherits: true; initial-value: #1f2a44; }
+@property --muted { syntax: "<color>"; inherits: true; initial-value: #4a5670; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #ff6a13; }
+@property --on-accent { syntax: "<color>"; inherits: true; initial-value: #1f2a44; }
+@property --brand { syntax: "<color>"; inherits: true; initial-value: #ff6a13; }
+@property --on-brand { syntax: "<color>"; inherits: true; initial-value: #1f2a44; }
+@property --brand-hover { syntax: "<color>"; inherits: true; initial-value: #e55e10; }
+@property --brand-text { syntax: "<color>"; inherits: true; initial-value: #ff6a13; }
+@property --line { syntax: "<color>"; inherits: true; initial-value: #d5dae3; }
+@property --canvas { syntax: "<color>"; inherits: true; initial-value: #f4f6f8; }
+@property --surface-band { syntax: "<color>"; inherits: true; initial-value: #e8ecf2; }
+@property --chrome { syntax: "<color>"; inherits: true; initial-value: #e8ecf2; }
+@property --header-fill { syntax: "<color>"; inherits: true; initial-value: #f4f6f8; }
+@property --footer-fill { syntax: "<color>"; inherits: true; initial-value: #e8ecf2; }
+@property --hero-fill { syntax: "<color>"; inherits: true; initial-value: #f4f6f8; }
+@property --page-scrim { syntax: "<color>"; inherits: true; initial-value: #f4f6f8; }
+@property --hover-fill { syntax: "<color>"; inherits: true; initial-value: #e8ecf2; }
+@property --focal { syntax: "<color>"; inherits: true; initial-value: #e66415; }
+@property --focal-edge { syntax: "<color>"; inherits: true; initial-value: #853108; }
+@property --focal-halo { syntax: "<color>"; inherits: true; initial-value: #fff3ea; }
+@property --on-focal { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+
 :root {
   --phi: 1.6180339887;
   --phi-space-1: 0.5rem;
@@ -19,117 +45,160 @@
   --phi-text-md: 1.309rem;
   --phi-text-lg: 1.618rem;
   --phi-text-xl: 2.618rem;
-  --phi-text-2xl: 3.427rem;
+  --phi-text-2xl: 4.236rem;
   --phi-radius: 0.25rem;
-  --phi-radius-lg: 0.5rem;
+  --phi-radius-lg: 0.809rem;
   --phi-leading: 1.618;
   --phi-leading-tight: 1.191;
   --phi-major: 61.803398875%;
   --phi-minor: 38.196601125%;
-  --sg-chrome-top: 3.65rem;
+  --sg-chrome-top: 4.236rem;
   --sg-chrome-bottom: 8rem;
+  --theme-duration: 0.45s;
+  --glass-fill: color-mix(in srgb, #ffffff 55%, transparent);
+  --glass-fill-strong: color-mix(in srgb, #ffffff 74%, transparent);
+  --glass-stroke: color-mix(in srgb, #1f2a44 14%, #ffffff);
+  --glass-highlight: color-mix(in srgb, #ffffff 86%, transparent);
+  --glass-blur: 16px;
+  --glass-saturate: 1.4;
+  --glass-shadow: 0 8px 24px color-mix(in srgb, #1f2a44 10%, transparent);
 
-  --bg: #f5f8ff;
-  --card: #ffffff;
-  --text: #111111;
-  --muted: #4b5568;
-  --accent: #0b50d6;
-  --on-accent: #ffffff;
-  --brand: #ff6501;
-  --on-brand: #111111;
-  --brand-text: #c24100;
-  --line: color-mix(in srgb, #0d60ff 14%, transparent);
-  --canvas: #eef3ff;
-  --surface-band: #e8efff;
-  --chrome: color-mix(in srgb, #0d60ff 10%, #ffffff);
-  --header-fill: linear-gradient(
-    180deg,
-    color-mix(in srgb, #0d60ff 16%, #ffffff) 0%,
-    color-mix(in srgb, #0d60ff 8%, #ffffff) 100%
-  );
-  --footer-fill: color-mix(in srgb, #0d60ff 8%, #eef3ff);
-  --hero-fill: linear-gradient(
-    180deg,
-    color-mix(in srgb, #0d60ff 8%, #ffffff) 0%,
-    color-mix(in srgb, #0d60ff 8%, #eef3ff) 100%
-  );
+  --bg: #f4f6f8;
+  --card: #e8ecf2;
+  --text: #1f2a44;
+  --muted: color-mix(in srgb, #1f2a44 62%, #f4f6f8);
+  --accent: #ff6a13;
+  --on-accent: #1f2a44;
+  --brand: #ff6a13;
+  --on-brand: #1f2a44;
+  --brand-hover: color-mix(in srgb, #ff6a13 82%, #1f2a44);
+  --brand-text: #ff6a13;
+  --line: color-mix(in srgb, #1f2a44 12%, #f4f6f8);
+  --canvas: #f4f6f8;
+  --surface-band: #e8ecf2;
+  --chrome: #e8ecf2;
+  --header-fill: #f4f6f8;
+  --footer-fill: #e8ecf2;
+  --hero-fill: #f4f6f8;
   --hero-scrim: none;
-  --page-scrim: linear-gradient(
-    180deg,
-    color-mix(in srgb, #0d60ff 22%, transparent) 0%,
-    color-mix(in srgb, #0d60ff 8%, transparent) 52%,
-    var(--bg) 100%
-  );
+  --page-scrim: #f4f6f8;
+  --hover-fill: color-mix(in srgb, #1f2a44 6%, #f4f6f8);
+  --focal: #e66415;
+  --focal-edge: #853108;
+  --focal-halo: #fff3ea;
+  --on-focal: #ffffff;
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0b2354;
-    --card: #0b2354;
+    --bg: #0b1220;
+    --card: #1f2a44;
     --text: #ffffff;
-    --muted: #8b95ab;
-    --accent: #6fa0ff;
-    --on-accent: #0b2354;
-    --brand: #ff6501;
-    --on-brand: #111111;
-    --brand-text: #ff8a3d;
-    --line: color-mix(in srgb, #6fa0ff 22%, transparent);
-    --canvas: #091530;
-    --surface-band: #0b2966;
-    --chrome: color-mix(in srgb, #0d60ff 38%, #0b2354);
-    --header-fill: linear-gradient(
-      180deg,
-      color-mix(in srgb, #0d60ff 48%, #0b2354) 0%,
-      color-mix(in srgb, #0d60ff 28%, #0b2354) 100%
-    );
-    --footer-fill: color-mix(in srgb, #0d60ff 26%, #0b2354);
-    --hero-fill: linear-gradient(
-      180deg,
-      color-mix(in srgb, #0d60ff 28%, #0b2354) 0%,
-      color-mix(in srgb, #0d60ff 26%, #0b2354) 100%
-    );
+    --muted: color-mix(in srgb, #ffffff 58%, #1f2a44);
+    --accent: #ff6a13;
+    --on-accent: #ffffff;
+    --brand: #ff6a13;
+    --on-brand: #ffffff;
+    --brand-hover: color-mix(in srgb, #ff6a13 82%, #ffffff);
+    --brand-text: #ff6a13;
+    --line: color-mix(in srgb, #ffffff 14%, #1f2a44);
+    --canvas: #0b1220;
+    --surface-band: #1f2a44;
+    --chrome: #1f2a44;
+    --header-fill: #0b1220;
+    --footer-fill: #1f2a44;
+    --hero-fill: #0b1220;
     --hero-scrim: none;
-    --page-scrim: linear-gradient(
-      180deg,
-      color-mix(in srgb, #0d60ff 48%, transparent) 0%,
-      color-mix(in srgb, #0d60ff 14%, transparent) 52%,
-      var(--bg) 100%
-    );
+    --page-scrim: #0b1220;
+    --hover-fill: color-mix(in srgb, #ffffff 8%, #1f2a44);
+    --focal: #ff6a13;
+    --focal-edge: color-mix(in srgb, #ff6a13 70%, #000000);
+    --focal-halo: color-mix(in srgb, #ff6a13 28%, #1f2a44);
+    --on-focal: #ffffff;
+    --glass-fill: color-mix(in srgb, #1f2a44 40%, transparent);
+    --glass-fill-strong: color-mix(in srgb, #0b1220 62%, transparent);
+    --glass-stroke: color-mix(in srgb, #ffffff 18%, transparent);
+    --glass-highlight: color-mix(in srgb, #ffffff 16%, transparent);
+    --glass-blur: 18px;
+    --glass-saturate: 1.45;
+    --glass-shadow: 0 10px 28px color-mix(in srgb, #000000 30%, transparent);
+    color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #0b2354;
-  --card: #0b2354;
+  --bg: #0b1220;
+  --card: #1f2a44;
   --text: #ffffff;
-  --muted: #8b95ab;
-  --accent: #6fa0ff;
-  --on-accent: #0b2354;
-  --brand: #ff6501;
-  --on-brand: #111111;
-  --brand-text: #ff8a3d;
-  --line: color-mix(in srgb, #6fa0ff 22%, transparent);
-  --canvas: #091530;
-  --surface-band: #0b2966;
-  --chrome: color-mix(in srgb, #0d60ff 38%, #0b2354);
-  --header-fill: linear-gradient(
-    180deg,
-    color-mix(in srgb, #0d60ff 48%, #0b2354) 0%,
-    color-mix(in srgb, #0d60ff 28%, #0b2354) 100%
-  );
-  --footer-fill: color-mix(in srgb, #0d60ff 26%, #0b2354);
-  --hero-fill: linear-gradient(
-    180deg,
-    color-mix(in srgb, #0d60ff 28%, #0b2354) 0%,
-    color-mix(in srgb, #0d60ff 26%, #0b2354) 100%
-  );
+  --muted: color-mix(in srgb, #ffffff 58%, #1f2a44);
+  --accent: #ff6a13;
+  --on-accent: #ffffff;
+  --brand: #ff6a13;
+  --on-brand: #ffffff;
+  --brand-hover: color-mix(in srgb, #ff6a13 82%, #ffffff);
+  --brand-text: #ff6a13;
+  --line: color-mix(in srgb, #ffffff 14%, #1f2a44);
+  --canvas: #0b1220;
+  --surface-band: #1f2a44;
+  --chrome: #1f2a44;
+  --header-fill: #0b1220;
+  --footer-fill: #1f2a44;
+  --hero-fill: #0b1220;
   --hero-scrim: none;
-  --page-scrim: linear-gradient(
-    180deg,
-    color-mix(in srgb, #0d60ff 48%, transparent) 0%,
-    color-mix(in srgb, #0d60ff 14%, transparent) 52%,
-    var(--bg) 100%
-  );
+  --page-scrim: #0b1220;
+  --hover-fill: color-mix(in srgb, #ffffff 8%, #1f2a44);
+  --focal: #ff6a13;
+  --focal-edge: color-mix(in srgb, #ff6a13 70%, #000000);
+  --focal-halo: color-mix(in srgb, #ff6a13 28%, #1f2a44);
+  --on-focal: #ffffff;
+  --glass-fill: color-mix(in srgb, #1f2a44 40%, transparent);
+  --glass-fill-strong: color-mix(in srgb, #0b1220 62%, transparent);
+  --glass-stroke: color-mix(in srgb, #ffffff 18%, transparent);
+  --glass-highlight: color-mix(in srgb, #ffffff 16%, transparent);
+  --glass-blur: 18px;
+  --glass-saturate: 1.45;
+  --glass-shadow: 0 10px 28px color-mix(in srgb, #000000 30%, transparent);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f4f6f8;
+  --card: #e8ecf2;
+  --text: #1f2a44;
+  --muted: color-mix(in srgb, #1f2a44 62%, #f4f6f8);
+  --accent: #ff6a13;
+  --on-accent: #1f2a44;
+  --brand: #ff6a13;
+  --on-brand: #1f2a44;
+  --brand-hover: color-mix(in srgb, #ff6a13 82%, #1f2a44);
+  --brand-text: #ff6a13;
+  --line: color-mix(in srgb, #1f2a44 12%, #f4f6f8);
+  --canvas: #f4f6f8;
+  --surface-band: #e8ecf2;
+  --chrome: #e8ecf2;
+  --header-fill: #f4f6f8;
+  --footer-fill: #e8ecf2;
+  --hero-fill: #f4f6f8;
+  --hero-scrim: none;
+  --page-scrim: #f4f6f8;
+  --hover-fill: color-mix(in srgb, #1f2a44 6%, #f4f6f8);
+  --focal: #ff6a13;
+  --focal-edge: #853108;
+  --focal-halo: #fff3ea;
+  --on-focal: #ffffff;
+  --glass-fill: color-mix(in srgb, #ffffff 58%, transparent);
+  --glass-fill-strong: color-mix(in srgb, #ffffff 78%, transparent);
+  --glass-stroke: color-mix(in srgb, #1f2a44 14%, #ffffff);
+  --glass-highlight: color-mix(in srgb, #ffffff 80%, transparent);
+  --glass-shadow: 0 8px 24px color-mix(in srgb, #1f2a44 12%, transparent);
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --theme-duration: 0.01s;
+  }
 }
 
 @theme inline {
@@ -145,13 +214,27 @@
   --color-line: var(--line);
   --color-canvas: var(--canvas);
   --color-chrome: var(--chrome);
-  --font-sans: var(--font-body);
+  --color-hover-fill: var(--hover-fill);
+  --font-sans: var(--font-display);
+}
+
+html {
+  background-color: var(--bg);
 }
 
 body {
-  background: var(--bg);
+  background-color: var(--bg);
   color: var(--text);
-  font-family: var(--font-body), "Source Sans 3", sans-serif;
+  font-family: var(--font-display), "Nunito Sans", sans-serif;
+  transition:
+    background-color var(--theme-duration) ease,
+    color var(--theme-duration) ease,
+    border-color var(--theme-duration) ease;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .sg-logo-light { display: block; }
@@ -169,30 +252,81 @@ body {
 
 @layer components {
   .sg-band-alt {
-    background: var(--surface-band);
+    background-color: var(--surface-band);
+    transition: background-color var(--theme-duration) ease;
   }
 
   .sg-chrome-header {
-    background: var(--header-fill);
+    z-index: 10;
+    background-color: var(--header-fill);
+    transition:
+      background-color var(--theme-duration) ease,
+      color var(--theme-duration) ease,
+      border-color var(--theme-duration) ease;
+  }
+
+  .sg-glass,
+  .sg-nav-pill,
+  .sg-nav-drop ul,
+  .sg-btn-secondary,
+  .sg-theme-toggle {
+    background-color: var(--glass-fill);
+    border: 1px solid var(--glass-stroke);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      var(--glass-shadow);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  }
+
+  .sg-nav-pill {
+    align-items: center;
+    gap: var(--phi-space-3);
+    overflow: visible;
+    border-radius: 999px;
+    padding: var(--phi-space-1) var(--phi-space-3);
+    font-size: var(--phi-text-sm);
+  }
+
+  .sg-nav-drop ul {
+    overflow: hidden;
+    border-radius: var(--phi-space-3);
+    background-color: var(--glass-fill-strong);
+  }
+
+  .sg-theme-toggle {
+    border-radius: 999px;
+  }
+
+  .sg-nav-pill a:hover,
+  .sg-nav-pill .sg-nav-item:hover > a,
+  .sg-nav-pill .sg-nav-item:focus-within > a,
+  a:not(.sg-btn-primary):hover,
+  a:not(.sg-btn-primary):hover .sg-h2,
+  a:not(.sg-btn-primary):hover .sg-h3,
+  a:not(.sg-btn-primary):hover .sg-body,
+  a:not(.sg-btn-primary):hover .sg-lead,
+  button:not([aria-pressed="true"]):hover {
+    color: var(--accent);
   }
 
   .sg-chrome-header:has([data-nav-open="true"]),
+  .sg-chrome-header:has(.sg-nav-item:hover),
+  .sg-chrome-header:has(.sg-nav-item:focus-within),
   .sg-chrome-header:has(#mobile-nav) {
-    z-index: 60;
+    z-index: 80;
   }
 
-  .sg-chrome-footer {
-    background: var(--footer-fill);
-  }
-
-  .sg-subtle-seam {
-    height: 1px;
-    background: color-mix(in srgb, var(--line) 45%, transparent);
+  .sg-nav-item:hover .sg-nav-drop,
+  .sg-nav-item:focus-within .sg-nav-drop,
+  .sg-nav-drop.is-open {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
   }
 
   .sg-panel {
-    border-top: 1px solid var(--line);
-    padding-block: var(--phi-space-4);
+    padding-block: var(--phi-space-3);
   }
 
   .sg-panel-link {
@@ -200,81 +334,97 @@ body {
     flex-direction: column;
     justify-content: space-between;
     min-height: 100%;
-    border-top: 1px solid var(--line);
-    padding-block: var(--phi-space-4);
+    padding-block: var(--phi-space-3);
     transition: color 0.2s ease;
   }
 
   .sg-panel-link:hover {
-    border-top-color: var(--accent);
+    color: var(--accent);
   }
 
   .sg-h1 {
-    font-family: var(--font-display), Syne, sans-serif;
-    font-size: clamp(var(--phi-text-lg), 3.2vw, var(--phi-text-xl));
+    font-family: var(--font-display), "Nunito Sans", sans-serif;
+    font-size: clamp(var(--phi-text-xl), 5.8vw, var(--phi-text-2xl));
     font-weight: 600;
     line-height: var(--phi-leading-tight);
     letter-spacing: -0.02em;
     color: var(--text);
+    transition: color var(--theme-duration) ease;
   }
 
   .sg-h2 {
-    font-family: var(--font-display), Syne, sans-serif;
+    font-family: var(--font-display), "Nunito Sans", sans-serif;
     font-size: var(--phi-text-lg);
     font-weight: 600;
     line-height: var(--phi-leading-tight);
     letter-spacing: -0.015em;
     color: var(--text);
+    transition: color var(--theme-duration) ease;
   }
 
   .sg-h3 {
-    font-family: var(--font-display), Syne, sans-serif;
+    font-family: var(--font-display), "Nunito Sans", sans-serif;
     font-size: var(--phi-text-md);
     font-weight: 600;
     line-height: var(--phi-leading-tight);
     color: var(--text);
+    transition: color var(--theme-duration) ease;
   }
 
   .sg-lead {
     font-size: var(--phi-text-md);
+    font-weight: 400;
     line-height: var(--phi-leading);
     color: var(--muted);
+    transition: color var(--theme-duration) ease;
   }
 
   .sg-body {
-    font-size: var(--phi-text-sm);
+    font-size: var(--phi-text-base);
     line-height: var(--phi-leading);
     color: var(--muted);
+    transition: color var(--theme-duration) ease;
   }
 
   .sg-prose {
     font-size: var(--phi-text-base);
     line-height: var(--phi-leading);
     color: var(--muted);
+    transition: color var(--theme-duration) ease;
   }
 
   .sg-label {
     font-size: var(--phi-text-sm);
     font-weight: 600;
     color: var(--muted);
+    transition: color var(--theme-duration) ease;
   }
 
   .sg-btn-primary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--phi-radius);
-    background: var(--brand);
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--brand) 72%, transparent);
+    border: 1px solid color-mix(in srgb, var(--brand) 48%, var(--glass-stroke));
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #ffffff 32%, transparent),
+      var(--glass-shadow);
     color: var(--on-brand);
-    font-size: var(--phi-text-sm);
+    font-size: var(--phi-text-base);
     font-weight: 600;
-    padding: 0.618rem 1.309rem;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    padding: var(--phi-space-2) var(--phi-space-3);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    transition:
+      background-color var(--theme-duration) ease,
+      color var(--theme-duration) ease,
+      border-color var(--theme-duration) ease;
   }
 
   .sg-btn-primary:hover {
-    background: var(--brand-text);
-    color: #fff;
+    background-color: color-mix(in srgb, var(--brand) 90%, transparent);
+    color: var(--on-brand);
   }
 
   .sg-btn-primary:focus-visible {
@@ -286,17 +436,20 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--phi-radius);
-    border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--text));
+    border-radius: 999px;
     color: var(--text);
-    font-size: var(--phi-text-sm);
+    font-size: var(--phi-text-base);
     font-weight: 600;
-    padding: 0.618rem 1.309rem;
-    transition: border-color 0.15s ease, color 0.15s ease;
+    padding: var(--phi-space-2) var(--phi-space-3);
+    transition:
+      border-color var(--theme-duration) ease,
+      color var(--theme-duration) ease,
+      background-color var(--theme-duration) ease;
   }
 
   .sg-btn-secondary:hover {
     border-color: var(--accent);
+    background-color: color-mix(in srgb, var(--accent) 12%, var(--glass-fill));
     color: var(--accent);
   }
 
@@ -307,25 +460,31 @@ body {
 
   .sg-link {
     color: var(--accent);
-    transition: color 0.15s ease;
+    transition: color var(--theme-duration) ease;
   }
 
   .sg-link:hover {
-    color: color-mix(in srgb, var(--accent) 80%, var(--text));
+    color: var(--accent);
     text-decoration: underline;
   }
 
   .sg-shell {
     margin-inline: auto;
     max-width: 72rem;
-    padding-inline: 1.5rem;
+    padding-inline: var(--phi-space-3);
+  }
+
+  .sg-split {
+    display: grid;
+    gap: var(--phi-space-4);
   }
 
   .sg-hero {
     z-index: 1;
     min-height: 0;
     overflow: visible;
-    background: var(--hero-fill);
+    background-color: var(--hero-fill);
+    transition: background-color var(--theme-duration) ease;
   }
 
   .sg-hero-inner {
@@ -368,11 +527,16 @@ body {
   }
 
   .sg-page-scrim {
-    background: var(--page-scrim);
+    background-color: var(--bg);
+    transition: background-color var(--theme-duration) ease;
   }
 
   .sg-section {
-    padding-block: var(--phi-space-5);
+    padding-block: var(--phi-space-4);
+  }
+
+  .sg-section + .sg-section {
+    padding-top: 0;
   }
 
   .sg-link-grid {
@@ -394,8 +558,14 @@ body {
   }
 
   .sg-page-header-compact {
-    padding-top: var(--phi-space-4);
-    padding-bottom: var(--phi-space-3);
+    padding-top: var(--phi-space-3);
+    padding-bottom: var(--phi-space-2);
+  }
+
+  .sg-page-header-compact .sg-h1 {
+    font-size: clamp(var(--phi-text-lg), 3vw, 2.118rem);
+    line-height: var(--phi-leading-tight);
+    letter-spacing: -0.02em;
   }
 
   .sg-page-header-lead {
@@ -403,9 +573,20 @@ body {
     max-width: 42ch;
   }
 
+  .sg-page-header-compact .sg-page-header-lead {
+    margin-top: var(--phi-space-2);
+    max-width: 52ch;
+    font-size: var(--phi-text-base);
+    line-height: var(--phi-leading);
+  }
+
   .sg-page-header-actions {
     margin-top: var(--phi-space-4);
     gap: var(--phi-space-2);
+  }
+
+  .sg-page-header-compact .sg-page-header-actions {
+    margin-top: var(--phi-space-2);
   }
 
   .sg-stack {
@@ -421,18 +602,37 @@ body {
   }
 
   .sg-list li {
-    border-top: 1px solid var(--line);
     padding-block: var(--phi-space-2);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .sg-glass,
+  .sg-nav-pill,
+  .sg-nav-drop ul,
+  .sg-btn-secondary,
+  .sg-theme-toggle {
+    background-color: var(--chrome);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .sg-btn-primary {
+    background-color: var(--brand);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
   }
 }
 
 @media (min-width: 640px) {
   :root {
-    --sg-chrome-top: 6.4rem;
+    --sg-chrome-top: 4.236rem;
   }
 
   .sg-hero-copy {
-    max-width: min(32rem, 44%);
+    max-width: min(32rem, var(--phi-minor));
   }
 
   .sg-link-grid {
@@ -441,19 +641,25 @@ body {
   }
 }
 
-@media (min-width: 1024px) {
-  .sg-section {
-    padding-block: var(--phi-space-6);
+@media (min-width: 768px) {
+  .sg-split {
+    grid-template-columns: 1.618fr 1fr;
   }
 
+  .sg-split-start {
+    grid-template-columns: 1fr 1.618fr;
+  }
+}
+
+@media (min-width: 1024px) {
   .sg-page-header {
-    padding-top: var(--phi-space-6);
-    padding-bottom: var(--phi-space-5);
+    padding-top: var(--phi-space-5);
+    padding-bottom: var(--phi-space-4);
   }
 
   .sg-page-header-compact {
-    padding-top: var(--phi-space-5);
-    padding-bottom: var(--phi-space-4);
+    padding-top: var(--phi-space-3);
+    padding-bottom: var(--phi-space-2);
   }
 }
 

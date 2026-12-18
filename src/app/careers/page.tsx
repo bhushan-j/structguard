@@ -38,6 +38,7 @@ export default function CareersPage() {
             </Link>
           </>
         }
+        compact
       />
 
       <section id="company" className="scroll-mt-28 sg-section">
@@ -54,7 +55,7 @@ export default function CareersPage() {
         </div>
       </section>
 
-      <section id="open-positions" className="sg-band-alt scroll-mt-28 sg-section">
+      <section id="open-positions" className="scroll-mt-28 sg-section">
         <div className="sg-shell">
           <h2 className="sg-h2">Roles we hire for</h2>
           <p className="sg-prose mt-[var(--phi-space-3)] max-w-3xl">

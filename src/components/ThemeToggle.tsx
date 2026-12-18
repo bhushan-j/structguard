@@ -70,7 +70,7 @@ export default function ThemeToggle() {
   }
 
   return (
-    <div className="flex border border-line bg-chrome p-0.5" role="group" aria-label="Color theme">
+    <div className="sg-theme-toggle flex p-0.5" role="group" aria-label="Color theme">
       {OPTIONS.map((option) => {
         const Icon = option.icon;
         const active = choice === option.id;
@@ -83,7 +83,7 @@ export default function ThemeToggle() {
             aria-pressed={active}
             onClick={() => select(option.id)}
             className={`flex h-7 w-7 items-center justify-center transition-colors ${
-              active ? "bg-accent text-on-accent" : "text-muted hover:text-ink"
+              active ? "rounded-full bg-accent text-on-accent" : "rounded-full text-muted hover:text-accent"
             }`}
           >
             <Icon />

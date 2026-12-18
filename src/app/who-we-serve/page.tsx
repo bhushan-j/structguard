@@ -20,9 +20,10 @@ export default function WhoWeServePage() {
             Request a proposal
           </Link>
         }
+        compact
       />
 
-      <section className="sg-band-alt sg-section">
+      <section className="sg-section">
         <div className="sg-shell grid gap-[var(--phi-space-5)] sm:grid-cols-3">
           {AUDIENCES.map((audience) => (
             <Link
@@ -36,7 +37,7 @@ export default function WhoWeServePage() {
                 </h2>
                 <p className="sg-body mt-3">{audience.summary}</p>
               </div>
-              <p className="mt-[var(--phi-space-4)] text-sm text-muted">
+              <p className="sg-body mt-[var(--phi-space-4)]">
                 {audience.links
                   .map((slug) => SERVICE_LEAVES.find((leaf) => leaf.slug === slug)?.title)
                   .filter(Boolean)

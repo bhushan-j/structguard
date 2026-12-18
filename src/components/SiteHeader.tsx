@@ -9,8 +9,8 @@ import { AUDIENCES, PRIMARY_NAV, SERVICES } from "@/content/nav";
 
 function navClass(active: boolean) {
   return active
-    ? "font-medium text-accent transition-colors"
-    : "text-muted transition-colors hover:text-ink";
+    ? "font-medium text-ink transition-colors hover:text-accent"
+    : "text-muted transition-colors hover:text-accent";
 }
 
 function linksFor(href: string) {
@@ -58,7 +58,7 @@ function NavDropdown({
             <li key={item.href}>
               <Link
                 href={item.href}
-                className="transition-colors hover:text-ink"
+                className="transition-colors hover:text-accent"
                 onClick={onNavigate}
               >
                 {item.label}
@@ -77,7 +77,7 @@ function NavDropdown({
 
   return (
     <div
-      className="relative"
+      className="sg-nav-item relative"
       data-nav-open={menuOpen ? "true" : undefined}
       onMouseEnter={() => setMenuOpen(true)}
       onMouseLeave={() => setMenuOpen(false)}
@@ -97,16 +97,16 @@ function NavDropdown({
         {label}
       </Link>
       <div
-        className={`absolute top-full left-0 z-50 min-w-52 pt-2 transition ${
-          menuOpen ? "visible pointer-events-auto opacity-100" : "invisible pointer-events-none opacity-0"
+        className={`sg-nav-drop absolute top-full left-0 z-[90] min-w-52 pt-2 transition ${
+          menuOpen ? "is-open visible pointer-events-auto opacity-100" : "invisible pointer-events-none opacity-0"
         }`}
       >
-        <ul className="border border-line bg-chrome py-2">
+        <ul className="py-2">
           {items.map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
-                className="block px-4 py-2 text-muted transition-colors hover:bg-accent/10 hover:text-ink"
+                className="block px-4 py-2 text-muted transition-colors hover:bg-hover-fill hover:text-accent"
                 onClick={closeOnClick}
               >
                 {item.label}
@@ -131,17 +131,43 @@ export default function SiteHeader() {
     return currentPath === href;
   }
 
+  const desktopNav = PRIMARY_NAV.filter((item) => item.href !== "/contact");
+
   return (
-    <header className="sg-chrome-header sticky top-0 z-10 border-b border-line">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
-        <Link href="/" className="inline-flex items-center" aria-label="StructGuard home">
-          <BrandLogo className="h-6 w-auto sm:h-7" />
-        </Link>
-        <div className="flex items-center gap-3">
+    <header className="sg-chrome-header sticky top-0">
+      <div className="sg-shell flex items-center justify-between gap-[var(--phi-space-3)] py-[var(--phi-space-2)]">
+        <div className="flex min-w-0 items-center gap-[var(--phi-space-3)]">
+          <Link href="/" className="inline-flex shrink-0 items-center" aria-label="StructGuard home">
+            <BrandLogo className="h-6 w-auto sm:h-7" />
+          </Link>
+          <nav className="sg-nav-pill hidden sm:flex" aria-label="Primary">
+            {desktopNav.map((item) => {
+              const items = linksFor(item.href);
+              if (!items) {
+                return (
+                  <Link key={item.href} href={item.href} className={navClass(active(item.href))}>
+                    {item.label}
+                  </Link>
+                );
+              }
+              return (
+                <NavDropdown
+                  key={item.href}
+                  href={item.href}
+                  label={item.label}
+                  active={active(item.href)}
+                  items={items}
+                  pathname={pathname}
+                />
+              );
+            })}
+          </nav>
+        </div>
+        <div className="flex items-center gap-[var(--phi-space-2)]">
           <ThemeToggle />
           <button
             type="button"
-            className="border border-line px-3 py-1 text-sm font-medium text-ink transition-colors hover:border-accent/60 hover:text-accent sm:hidden"
+            className="sg-glass rounded-full px-[var(--phi-space-3)] py-[var(--phi-space-1)] text-[length:var(--phi-text-sm)] font-medium text-ink transition-colors hover:text-accent sm:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((value) => !value)}
@@ -150,33 +176,9 @@ export default function SiteHeader() {
           </button>
         </div>
       </div>
-      <nav className="hidden border-t border-line sm:block" aria-label="Primary">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-2.5 text-sm">
-          {PRIMARY_NAV.map((item) => {
-            const items = linksFor(item.href);
-            if (!items) {
-              return (
-                <Link key={item.href} href={item.href} className={navClass(active(item.href))}>
-                  {item.label}
-                </Link>
-              );
-            }
-            return (
-              <NavDropdown
-                key={item.href}
-                href={item.href}
-                label={item.label}
-                active={active(item.href)}
-                items={items}
-                pathname={pathname}
-              />
-            );
-          })}
-        </div>
-      </nav>
       {open ? (
-        <nav id="mobile-nav" className="border-t border-line bg-chrome px-6 py-4 sm:hidden" aria-label="Mobile">
-          <ul className="flex flex-col gap-3 text-sm">
+        <nav id="mobile-nav" className="sg-shell py-[var(--phi-space-3)] sm:hidden" aria-label="Mobile">
+          <ul className="flex flex-col gap-[var(--phi-space-3)] text-[length:var(--phi-text-sm)]">
             {PRIMARY_NAV.map((item) => {
               const items = linksFor(item.href);
               if (!items) {
