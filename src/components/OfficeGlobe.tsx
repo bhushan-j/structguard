@@ -125,8 +125,8 @@ function meshToGeometry(
 function indiaOutlineWithPok(topology: object): number[][] {
   const collection = topoFeature(
     topology as never,
-    (topology as { objects: { countries: object } }).objects.countries,
-  ) as {
+    (topology as { objects: { countries: object } }).objects.countries as never,
+  ) as unknown as {
     features: {
       id?: string | number;
       geometry: { type: string; coordinates: number[][][] | number[][][][] };
