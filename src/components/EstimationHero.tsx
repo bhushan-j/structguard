@@ -56,7 +56,14 @@ function EstimateBoard({ stats }: { stats: EstimateSnapshot }) {
         transform: `scale(${0.92 + stats.progress * 0.08})`,
       }}
     >
-      <p className="sg-estimate-kicker">Cost estimate</p>
+      <p className="sg-estimate-kicker">Estimation panel</p>
+      <div className="sg-estimate-progress">
+        <span>Completion</span>
+        <strong>{Math.round(stats.progress * 100)}%</strong>
+      </div>
+      <div className="sg-estimate-bar">
+        <span style={{ width: `${Math.round(stats.progress * 100)}%` }} />
+      </div>
       <dl className="sg-estimate-list">
         {ROWS.map((row) => (
           <div className="sg-estimate-row" key={row.key}>
@@ -78,16 +85,7 @@ export default function EstimationHero() {
   const [stats, setStats] = useState(EMPTY);
 
   useEffect(() => {
-    let alive = true;
-    const id = requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        if (alive) setReady(true);
-      });
-    });
-    return () => {
-      alive = false;
-      cancelAnimationFrame(id);
-    };
+    setReady(true);
   }, []);
 
   return (

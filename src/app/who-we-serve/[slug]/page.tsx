@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
+import ServiceMark from "@/components/ServiceMark";
 import { AUDIENCES, SERVICE_LEAVES } from "@/content/nav";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -48,6 +49,7 @@ export default async function AudiencePage({ params }: Props) {
       <section className="sg-section">
         <div className="sg-shell sg-split">
           <div className="sg-panel space-y-[var(--phi-space-3)]">
+            <ServiceMark slug={audience.slug} className="mx-auto !h-36 !max-w-[16rem]" />
             <h2 className="sg-h2">How we support your team</h2>
             {detailParagraphs.map((paragraph) => (
               <p key={paragraph} className="sg-prose">

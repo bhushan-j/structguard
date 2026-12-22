@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
+import ServiceMark from "@/components/ServiceMark";
 import { AUDIENCES, SERVICE_LEAVES } from "@/content/nav";
 
 export const metadata: Metadata = {
@@ -31,6 +32,7 @@ export default function WhoWeServePage() {
               href={`/who-we-serve/${audience.slug}`}
               className="sg-panel-link group"
             >
+              <ServiceMark slug={audience.slug} className="mx-auto !h-32 !max-w-[14rem]" />
               <div>
                 <h2 className="sg-h2 transition-colors group-hover:text-accent">
                   {audience.title}

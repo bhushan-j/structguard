@@ -79,7 +79,64 @@ export default function ServiceMark({ slug, className = "" }: { slug: string; cl
     );
   }
 
+  if (slug === "general-contractors") {
+    return (
+      <svg className={frame} viewBox="0 0 320 180" fill="none" aria-hidden style={drift}>
+        <path d="M36 150h120V62l-24-18H60L36 62v88Z" className="stroke-accent" strokeWidth="1.5" />
+        <path d="M60 150V78h48v72M84 94h24M84 114h24M84 134h24" className="stroke-accent/45" />
+        <rect x="72" y="44" width="32" height="18" className="stroke-muted" />
+        <path d="M176 150H292" className="stroke-line" />
+        <path d="M248 150V32h6v118" className="stroke-brand" strokeWidth="2" />
+        <path className="mark-crane stroke-brand" d="M251 36h64" strokeWidth="2" />
+        <g className="mark-hook">
+          <path d="M310 36v40" className="stroke-brand" strokeWidth="1.5" />
+          <rect x="300" y="74" width="20" height="12" rx="1" className="fill-accent/80" />
+        </g>
+        <text x="188" y="24" className="fill-brand-text text-[11px] font-medium">Bid pkg</text>
+        <g className="mark-row">
+          <text x="188" y="168" className="fill-muted text-[11px]">GC · site</text>
+        </g>
+      </svg>
+    );
+  }
+
+  if (slug === "subcontractors") {
+    return (
+      <svg className={frame} viewBox="0 0 320 180" fill="none" aria-hidden style={drift}>
+        <text x="24" y="28" className="fill-muted text-[11px]">Trade package</text>
+        <rect x="24" y="44" width="272" height="36" rx="2" className="stroke-line" />
+        <rect x="36" y="54" width="88" height="16" rx="2" className="mark-pipe fill-accent/70" />
+        <text x="48" y="66" className="fill-on-brand text-[9px] font-semibold">STEEL</text>
+        <rect x="24" y="92" width="272" height="36" rx="2" className="stroke-line" />
+        <rect x="72" y="102" width="110" height="16" rx="2" className="mark-duct fill-brand/90" />
+        <text x="96" y="114" className="fill-on-brand text-[9px] font-semibold">MEP</text>
+        <rect x="24" y="140" width="272" height="24" rx="2" className="stroke-line" />
+        <rect x="48" y="146" width="70" height="12" rx="2" className="mark-gantt fill-accent/50" />
+        <text x="210" y="28" className="fill-brand-text text-[11px] font-medium">Scope</text>
+      </svg>
+    );
+  }
+
+  if (slug === "owners") {
+    return (
+      <svg className={frame} viewBox="0 0 320 180" fill="none" aria-hidden style={drift}>
+        <path d="M40 150V70l56-32 56 32v80" className="stroke-accent" strokeWidth="1.5" />
+        <path d="M64 150V88h64v62" className="stroke-accent/40" />
+        <path d="M76 110h16M76 126h16M108 110h16M108 126h16" className="stroke-muted" />
+        <circle cx="96" cy="70" r="8" className="mark-clash stroke-brand" strokeWidth="2" />
+        <text x="176" y="48" className="fill-muted text-[11px]">Budget</text>
+        <rect x="176" y="58" width="120" height="12" rx="2" className="mark-fill fill-accent/30" />
+        <rect x="176" y="58" width="120" height="12" rx="2" className="stroke-line" />
+        <text x="176" y="96" className="fill-muted text-[11px]">Schedule</text>
+        <rect x="176" y="106" width="92" height="12" rx="2" className="mark-gantt fill-brand" />
+        <path className="mark-playhead stroke-brand" d="M176 50v84" strokeWidth="2" />
+        <text x="176" y="148" className="fill-brand-text text-[11px] font-medium">Owner report</text>
+      </svg>
+    );
+  }
+
   if (slug === "project-management") {
+
     return (
       <svg className={frame} viewBox="0 0 320 180" fill="none" aria-hidden style={drift}>
         <text x="16" y="22" className="fill-muted text-[11px]">Baseline</text>

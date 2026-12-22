@@ -84,7 +84,7 @@ const DARK_PALETTE: ScenePalette = {
   glass: "#9eb4c8",
   glassAttenuation: "#7a93aa",
   glassEmissive: "#ff7a14",
-  glassEmissiveIntensity: 0.22,
+  glassEmissiveIntensity: 0.2,
   envMapIntensity: 1.05,
   grid: "#4a5c72",
   sky: "#0b1220",
@@ -112,14 +112,14 @@ const DARK_PALETTE: ScenePalette = {
   mullion: "#243140",
   halo: "#ff6a13",
   interior: "#ff7a14",
-  interiorGlow: 0.4,
+  interiorGlow: 0.42,
   exposure: 0.98,
   ambient: 0.1,
   hemi: 0.18,
   keyIntensity: 0.48,
   fillIntensity: 0.16,
   spotIntensity: 0.78,
-  pointIntensity: 0.62,
+  pointIntensity: 0.58,
   shadowOpacity: 0.48,
 };
 
@@ -131,7 +131,7 @@ const LIGHT_PALETTE: ScenePalette = {
   glass: "#b4cce8",
   glassAttenuation: "#d4e4f6",
   glassEmissive: "#ff7a14",
-  glassEmissiveIntensity: 0.18,
+  glassEmissiveIntensity: 0.26,
   envMapIntensity: 0.95,
   grid: "#6a88a8",
   sky: "#f2f6fb",
@@ -159,14 +159,14 @@ const LIGHT_PALETTE: ScenePalette = {
   mullion: "#2c4a66",
   halo: "#ff6a13",
   interior: "#ff7a14",
-  interiorGlow: 0.32,
+  interiorGlow: 0.48,
   exposure: 1.02,
   ambient: 0.32,
   hemi: 0.38,
   keyIntensity: 1.18,
   fillIntensity: 0.24,
   spotIntensity: 0.58,
-  pointIntensity: 0.5,
+  pointIntensity: 0.66,
   shadowOpacity: 0.22,
 };
 
@@ -202,7 +202,7 @@ function useScenePalette(): ScenePalette {
   return dark ? DARK_PALETTE : LIGHT_PALETTE;
 }
 
-const CYCLE_SEC = 5.4;
+const CYCLE_SEC = 4.7;
 const COST_MAX = 18.4;
 const AREA_MAX = 12400;
 const CONCRETE_MAX = 486;
@@ -214,8 +214,9 @@ const ELEC_MAX = 3860;
 const PLUMB_MAX = 980;
 const FIRE_MAX = 186;
 const PHI = 1.6180339887;
-const FLOOR_COUNT = 6;
-const FLOOR_H = 1 / (PHI * PHI);
+const BASE_FLOOR_COUNT = 6;
+const FLOOR_COUNT = 15;
+const FLOOR_H = BASE_FLOOR_COUNT / FLOOR_COUNT / (PHI * PHI);
 const FLOOR_W0 = 1.2;
 const FLOOR_D0 = 1.2;
 const COL_INSET = 0.12;
@@ -228,18 +229,18 @@ const LIFT_W = 0.145;
 const LIFT_D = 0.17;
 const STAIR_W = 0.09;
 const STAIR_D = 0.11;
-const SLAB_T = 0.04;
-const BEAM_T = 0.02;
+const SLAB_T = 0.04 * (BASE_FLOOR_COUNT / FLOOR_COUNT);
+const BEAM_T = 0.02 * (BASE_FLOOR_COUNT / FLOOR_COUNT);
 const COL_BASE = 0.12;
 const PLINTH_MID = 0.08;
 const PLINTH_T = 0.08;
 const PLINTH_PAD = 0.14;
 const COL_H = FLOOR_COUNT * FLOOR_H;
 const COL_MID = COL_BASE + COL_H / 2;
-const FINISH_START = 3.8;
-const FINISH_SEC = 1.05;
-const SPIN_RAD = 0.24;
-const SPIN_IN = 2.1;
+const FINISH_START = 4.55;
+const FINISH_SEC = 1.7;
+const SPIN_RAD = 0.32;
+const SPIN_IN = 1.7;
 const CW_BAYS = 4;
 
 function storeyBand(index: number) {
@@ -277,18 +278,64 @@ function constructionProgress(elapsed: number) {
 }
 
 function floorReveal(cycle: number, index: number) {
-  const start = index * 0.04;
-  return Math.min(1, Math.max(0, (cycle - start) / 0.42));
+  const start = index * (0.58 / Math.max(1, FLOOR_COUNT - 1));
+  return Math.min(1, Math.max(0, (cycle - start) / 0.26));
 }
 
-function easeOutCubic(t: number) {
+function easeInOutCubic(t: number) {
   const x = Math.min(1, Math.max(0, t));
-  return 1 - (1 - x) ** 3;
+  return x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
 }
 
-function smoothstep(t: number) {
+function smootherstep(t: number) {
   const x = Math.min(1, Math.max(0, t));
-  return x * x * (3 - 2 * x);
+  return x * x * x * (x * (x * 6 - 15) + 10);
+}
+
+type FadeTarget = {
+  materials: Array<Material & { opacity: number; depthWrite: boolean }>;
+  lights: PointLight[];
+};
+
+function fadeTargets(object: Object3D): FadeTarget {
+  const cached = object.userData.fadeTargets as FadeTarget | undefined;
+  if (cached) return cached;
+  const materials: FadeTarget["materials"] = [];
+  const lights: PointLight[] = [];
+  object.traverse((child) => {
+    const light = child as PointLight;
+    if (light.isLight) {
+      if (light.userData.baseIntensity == null) light.userData.baseIntensity = light.intensity;
+      lights.push(light);
+    }
+    const material = (child as Mesh).material;
+    if (!material) return;
+    const list = Array.isArray(material) ? material : [material];
+    for (const mat of list) {
+      const fadeMat = mat as Material & { opacity: number; depthWrite: boolean };
+      if (fadeMat.userData.baseOpacity == null) fadeMat.userData.baseOpacity = fadeMat.opacity;
+      materials.push(fadeMat);
+    }
+  });
+  const next = { materials, lights };
+  object.userData.fadeTargets = next;
+  return next;
+}
+
+function setGroupFade(object: Object3D, fade: number) {
+  const amount = Math.min(1, Math.max(0, fade));
+  if (object.userData.lastFade === amount) return;
+  object.userData.lastFade = amount;
+  const { materials, lights } = fadeTargets(object);
+  for (const light of lights) {
+    light.intensity = (light.userData.baseIntensity as number) * amount;
+  }
+  for (const fadeMat of materials) {
+    const base = fadeMat.userData.baseOpacity as number;
+    fadeMat.opacity = base * amount;
+    fadeMat.transparent = base < 0.999 || amount < 0.999;
+    fadeMat.depthWrite = base > 0.95 && amount > 0.95;
+  }
 }
 
 const FLY = 1.15;
@@ -318,13 +365,14 @@ function flyIn(
   spin = 0,
   squash = 0.28,
 ) {
-  const e = easeOutCubic(progress);
+  const e = easeInOutCubic(progress);
   const u = 1 - e;
-  object.visible = progress > 0.03;
+  object.visible = e > 0.001;
   object.position.set(rest[0] + dir[0] * u, rest[1] + dir[1] * u, rest[2] + dir[2] * u);
   object.rotation.y = spin * u;
   const s = squash + e * (1 - squash);
   object.scale.setScalar(s);
+  setGroupFade(object, e);
 }
 
 function FloorPlate({ y, w, d }: { y: number; w: number; d: number }) {
@@ -379,31 +427,196 @@ function FloorCurtainWall({ h }: { h: number }) {
   );
 }
 
-function RoofBeacon({ position }: { position: [number, number, number] }) {
-  const { halo } = useContext(PaletteContext);
+function RoofBeacon({
+  position,
+  wireframe = false,
+}: {
+  position: [number, number, number];
+  wireframe?: boolean;
+}) {
+  const { halo, wire } = useContext(PaletteContext);
   const mat = useRef<MeshStandardMaterial>(null);
   const light = useRef<PointLight>(null);
 
   useFrame((state) => {
-    const on = state.clock.elapsedTime % 1.35 < 0.38;
-    const glow = on ? 6.2 : 0.08;
-    if (mat.current) mat.current.emissiveIntensity = glow;
-    if (light.current) light.current.intensity = on ? 1.6 : 0.04;
+    const on = state.clock.elapsedTime % 1.15 < 0.16;
+    if (mat.current) mat.current.emissiveIntensity = on ? 7.4 : 0.08;
+    if (light.current) light.current.intensity = on ? 2.1 : 0.02;
   });
 
   return (
     <group position={position}>
       <mesh>
-        <sphereGeometry args={[0.02, 8, 8]} />
-        <meshStandardMaterial
-          ref={mat}
-          color="#ff6a13"
-          emissive={halo}
-          emissiveIntensity={0.2}
-          roughness={0.35}
-        />
+        <sphereGeometry args={[0.012, 10, 10]} />
+        {wireframe ? (
+          <meshBasicMaterial color={wire} transparent opacity={0.95} />
+        ) : (
+          <meshStandardMaterial
+            ref={mat}
+            color="#ff3b30"
+            emissive="#ff2a1a"
+            emissiveIntensity={0.2}
+            roughness={0.28}
+          />
+        )}
       </mesh>
-      <pointLight ref={light} color="#ff6a13" intensity={0.2} distance={1.1} decay={2} />
+      {!wireframe && (
+        <pointLight ref={light} color={halo} intensity={0.04} distance={0.7} decay={2} />
+      )}
+    </group>
+  );
+}
+
+function RoofAntenna({
+  y,
+  wireframe = false,
+}: {
+  y: number;
+  wireframe?: boolean;
+}) {
+  const { wire } = useContext(PaletteContext);
+  const mast = wireframe ? wire : "#e8eef5";
+  const collar = wireframe ? wire : "#b7c3d1";
+
+  return (
+    <group position={[0, y, 0]}>
+      <mesh position={[0, 0.01, 0]}>
+        <cylinderGeometry args={[0.016, 0.02, 0.02, 12]} />
+        {wireframe ? (
+          <meshBasicMaterial color={collar} transparent opacity={0.9} />
+        ) : (
+          <meshStandardMaterial color={collar} roughness={0.28} metalness={0.82} />
+        )}
+      </mesh>
+      <mesh position={[0, 0.17, 0]}>
+        <cylinderGeometry args={[0.0065, 0.009, 0.3, 12]} />
+        {wireframe ? (
+          <meshBasicMaterial color={mast} transparent opacity={0.95} />
+        ) : (
+          <meshStandardMaterial color={mast} roughness={0.18} metalness={0.88} />
+        )}
+      </mesh>
+      <mesh position={[0, 0.3, 0]}>
+        <cylinderGeometry args={[0.008, 0.008, 0.012, 12]} />
+        {wireframe ? (
+          <meshBasicMaterial color={collar} transparent opacity={0.85} />
+        ) : (
+          <meshStandardMaterial color={collar} roughness={0.22} metalness={0.84} />
+        )}
+      </mesh>
+      <mesh position={[0, 0.335, 0]}>
+        <cylinderGeometry args={[0.0032, 0.0044, 0.05, 10]} />
+        {wireframe ? (
+          <meshBasicMaterial color={mast} transparent opacity={0.95} />
+        ) : (
+          <meshStandardMaterial color={mast} roughness={0.16} metalness={0.9} />
+        )}
+      </mesh>
+      <RoofBeacon position={[0, 0.368, 0]} wireframe={wireframe} />
+    </group>
+  );
+}
+
+function PenthouseRoom({
+  y,
+  wireframe = false,
+}: {
+  y: number;
+  wireframe?: boolean;
+}) {
+  const { wire, concreteDark, glass, metal, frame, interior, interiorGlow } =
+    useContext(PaletteContext);
+  const wall = wireframe ? wire : "#9aabbe";
+  const trim = wireframe ? wire : concreteDark;
+  const pane = wireframe ? wire : glass;
+
+  return (
+    <group position={[0, y, 0]}>
+      <mesh position={[0, 0.16, 0]}>
+        <boxGeometry args={[0.5, 0.32, 0.4]} />
+        {wireframe ? (
+          <meshBasicMaterial color={wall} transparent opacity={0.22} />
+        ) : (
+          <meshStandardMaterial color={wall} roughness={0.78} metalness={0.06} />
+        )}
+      </mesh>
+      <mesh position={[0, 0.335, 0]}>
+        <boxGeometry args={[0.56, 0.03, 0.46]} />
+        {wireframe ? (
+          <meshBasicMaterial color={trim} transparent opacity={0.28} />
+        ) : (
+          <meshStandardMaterial color={trim} roughness={0.7} metalness={0.08} />
+        )}
+      </mesh>
+      <mesh position={[0, 0.355, 0]}>
+        <boxGeometry args={[0.58, 0.012, 0.48]} />
+        {wireframe ? (
+          <meshBasicMaterial color={trim} transparent opacity={0.2} />
+        ) : (
+          <meshStandardMaterial color={wall} roughness={0.84} metalness={0.04} />
+        )}
+      </mesh>
+      {([0.02, 0.16] as const).map((x) => (
+        <group key={`front${x}`} position={[x, 0.18, 0.204]}>
+          <mesh>
+            <boxGeometry args={[0.14, 0.17, 0.012]} />
+            {wireframe ? (
+              <meshBasicMaterial color={pane} transparent opacity={0.35} />
+            ) : (
+              <meshStandardMaterial
+                color={pane}
+                roughness={0.08}
+                metalness={0.12}
+                transparent
+                opacity={0.42}
+                emissive={interior}
+                emissiveIntensity={interiorGlow * 0.85}
+              />
+            )}
+          </mesh>
+          <mesh position={[0, 0, 0.004]}>
+            <boxGeometry args={[0.145, 0.012, 0.01]} />
+            {wireframe ? (
+              <meshBasicMaterial color={wire} transparent opacity={0.7} />
+            ) : (
+              <meshStandardMaterial color={frame} roughness={0.36} metalness={0.55} />
+            )}
+          </mesh>
+        </group>
+      ))}
+      <mesh position={[-0.16, 0.12, 0.206]}>
+        <boxGeometry args={[0.07, 0.2, 0.012]} />
+        {wireframe ? (
+          <meshBasicMaterial color={wire} transparent opacity={0.4} />
+        ) : (
+          <meshStandardMaterial color={metal} roughness={0.38} metalness={0.62} />
+        )}
+      </mesh>
+      <mesh position={[0.254, 0.18, 0]}>
+        <boxGeometry args={[0.012, 0.14, 0.16]} />
+        {wireframe ? (
+          <meshBasicMaterial color={pane} transparent opacity={0.32} />
+        ) : (
+          <meshStandardMaterial
+            color={pane}
+            roughness={0.08}
+            metalness={0.12}
+            transparent
+            opacity={0.4}
+            emissive={interior}
+            emissiveIntensity={interiorGlow * 0.7}
+          />
+        )}
+      </mesh>
+      {!wireframe && (
+        <pointLight
+          position={[0, 0.16, 0]}
+          color={interior}
+          intensity={0.28}
+          distance={0.7}
+          decay={2}
+        />
+      )}
     </group>
   );
 }
@@ -445,14 +658,7 @@ function RoofCap() {
         <boxGeometry args={[parapetT, 0.12, slabD]} />
         <meshBasicMaterial color={wire} transparent opacity={0.28} />
       </mesh>
-      <mesh position={[0, 0.24, 0]}>
-        <boxGeometry args={[0.46, 0.36, 0.38]} />
-        <meshBasicMaterial color={wire} transparent opacity={0.1} />
-      </mesh>
-      <mesh position={[0, 0.43, 0]}>
-        <boxGeometry args={[0.5, 0.03, 0.42]} />
-        <meshBasicMaterial color={wire} transparent opacity={0.2} />
-      </mesh>
+      <PenthouseRoom y={0.04} wireframe />
       <mesh position={[STAIR_X, 0.1, hd - 0.14]}>
         <boxGeometry args={[0.1, 0.09, 0.11]} />
         <meshBasicMaterial color={wire} transparent opacity={0.16} />
@@ -461,43 +667,7 @@ function RoofCap() {
         <boxGeometry args={[0.13, 0.12, 0.13]} />
         <meshBasicMaterial color={wire} transparent opacity={0.16} />
       </mesh>
-      <group position={[0, 0.445, 0]} scale={0.62}>
-        <mesh position={[0, 0.01, 0]}>
-          <cylinderGeometry args={[0.028, 0.034, 0.02, 6]} />
-          <meshBasicMaterial color={wire} transparent opacity={0.85} />
-        </mesh>
-        <mesh position={[0, 0.2, 0]}>
-          <cylinderGeometry args={[0.0055, 0.008, 0.36, 8]} />
-          <meshBasicMaterial color={wire} transparent opacity={0.95} />
-        </mesh>
-        <mesh position={[0, 0.11, 0]}>
-          <cylinderGeometry args={[0.011, 0.011, 0.016, 8]} />
-          <meshBasicMaterial color={wire} transparent opacity={0.9} />
-        </mesh>
-        {[0, (2 * Math.PI) / 3, (4 * Math.PI) / 3].map((angle) => (
-          <mesh
-            key={angle}
-            position={[Math.sin(angle) * 0.02, 0.23, Math.cos(angle) * 0.02]}
-            rotation={[0, angle, 0]}
-          >
-            <boxGeometry args={[0.01, 0.1, 0.036]} />
-            <meshBasicMaterial color={wire} transparent opacity={0.55} />
-          </mesh>
-        ))}
-        <mesh position={[0, 0.4, 0]}>
-          <cylinderGeometry args={[0.013, 0.013, 0.09, 6]} />
-          <meshBasicMaterial color={wire} transparent opacity={0.28} />
-        </mesh>
-        <mesh position={[0, 0.45, 0]}>
-          <cylinderGeometry args={[0.015, 0.009, 0.012, 6]} />
-          <meshBasicMaterial color={wire} transparent opacity={0.7} />
-        </mesh>
-        <mesh position={[0, 0.49, 0]}>
-          <cylinderGeometry args={[0.0012, 0.0035, 0.06, 6]} />
-          <meshBasicMaterial color={wire} transparent opacity={0.95} />
-        </mesh>
-        <RoofBeacon position={[0, 0.54, 0]} />
-      </group>
+      <RoofAntenna y={0.4} wireframe />
       <Line points={parapet} color={elec} lineWidth={1.6} transparent opacity={0.9} />
       <Line
         points={[
@@ -681,7 +851,8 @@ function GlassPane({
         roughness={0.08}
         metalness={0.12}
         transparent
-        opacity={0.22}
+        opacity={0.3}
+        depthWrite={false}
         emissive={glassEmissive}
         emissiveIntensity={glassEmissiveIntensity}
       />
@@ -780,9 +951,10 @@ function FinishedShell({
   floorYs: number[];
   fade: { current: number };
 }) {
-  const { concrete, concreteDark, metal, frame, glass, halo, interior, interiorGlow, pointIntensity } =
+  const { concrete, concreteDark, metal, interior, interiorGlow, pointIntensity } =
     useContext(PaletteContext);
   const group = useRef<Group>(null);
+  const warmFrames = useRef(0);
   const top = floorSize();
   const roofY = floorYs[FLOOR_COUNT - 1];
   const colH = COL_H;
@@ -791,18 +963,34 @@ function FinishedShell({
   useFrame(() => {
     const t = fade.current;
     if (!group.current) return;
-    group.current.visible = t > 0.01;
-    group.current.children.forEach((child, index) => {
-      const local = Math.min(1, Math.max(0, t * 3.8 - index * 0.12));
-      flyIn(
-        child,
-        local,
-        [0, 0, 0],
-        flyDir(index + 1),
-        index % 2 === 0 ? 0.16 : -0.16,
-        0.58,
-      );
+    const pieces = group.current.children;
+    if (t <= 0) {
+      if (warmFrames.current < 6) {
+        group.current.visible = true;
+        group.current.frustumCulled = false;
+        pieces.forEach((child) => {
+          child.visible = true;
+          child.frustumCulled = false;
+          child.position.set(0, 0, 0);
+          child.rotation.set(0, 0, 0);
+          child.scale.setScalar(1);
+          setGroupFade(child, 0);
+        });
+        warmFrames.current += 1;
+      } else {
+        group.current.visible = false;
+      }
+      return;
+    }
+    group.current.visible = true;
+    group.current.frustumCulled = false;
+    pieces.forEach((child) => {
+      child.visible = true;
+      child.position.set(0, 0, 0);
+      child.rotation.set(0, 0, 0);
+      child.scale.setScalar(1);
     });
+    setGroupFade(group.current, t);
   });
 
   return (
@@ -826,7 +1014,7 @@ function FinishedShell({
               />
             </mesh>
             <mesh position={[0, y + SLAB_T / 2 + 0.006, 0]}>
-              <boxGeometry args={[w * 0.64, 0.008, d * 0.64]} />
+              <boxGeometry args={[w * 0.78, 0.01, d * 0.78]} />
               <meshStandardMaterial
                 color={concrete}
                 roughness={0.78}
@@ -839,7 +1027,7 @@ function FinishedShell({
               position={[0, y + FLOOR_H * 0.42, 0]}
               color={interior}
               intensity={pointIntensity}
-              distance={1.85}
+              distance={1.65}
               decay={2}
             />
           </group>
@@ -881,20 +1069,7 @@ function FinishedShell({
         <boxGeometry args={[0.04, 0.12, top.d]} />
         <meshStandardMaterial color={concreteDark} roughness={0.8} />
       </mesh>
-      <mesh position={[0, roofY + 0.26, 0]}>
-        <boxGeometry args={[0.46, 0.36, 0.38]} />
-        <meshStandardMaterial
-          color={glass}
-          roughness={0.08}
-          metalness={0.1}
-          transparent
-          opacity={0.24}
-        />
-      </mesh>
-      <mesh position={[0, roofY + 0.45, 0]}>
-        <boxGeometry args={[0.5, 0.03, 0.42]} />
-        <meshStandardMaterial color={concrete} roughness={0.82} />
-      </mesh>
+      <PenthouseRoom y={roofY + 0.04} />
       <mesh position={[STAIR_X, roofY + 0.12, top.d / 2 - 0.14]}>
         <boxGeometry args={[0.1, 0.09, 0.11]} />
         <meshStandardMaterial color={metal} roughness={0.28} metalness={0.7} />
@@ -903,43 +1078,7 @@ function FinishedShell({
         <boxGeometry args={[0.13, 0.12, 0.13]} />
         <meshStandardMaterial color={metal} roughness={0.22} metalness={0.78} />
       </mesh>
-      <group position={[0, roofY + 0.465, 0]} scale={0.62}>
-        <mesh position={[0, 0.01, 0]}>
-          <cylinderGeometry args={[0.028, 0.034, 0.02, 6]} />
-          <meshStandardMaterial color={metal} roughness={0.35} metalness={0.65} />
-        </mesh>
-        <mesh position={[0, 0.2, 0]}>
-          <cylinderGeometry args={[0.0055, 0.008, 0.36, 8]} />
-          <meshStandardMaterial color={metal} roughness={0.3} metalness={0.7} />
-        </mesh>
-        {[0, (2 * Math.PI) / 3, (4 * Math.PI) / 3].map((angle) => (
-          <mesh
-            key={angle}
-            position={[Math.sin(angle) * 0.02, 0.23, Math.cos(angle) * 0.02]}
-            rotation={[0, angle, 0]}
-          >
-            <boxGeometry args={[0.01, 0.1, 0.036]} />
-            <meshStandardMaterial color={frame} roughness={0.4} metalness={0.5} />
-          </mesh>
-        ))}
-        <mesh position={[0, 0.4, 0]}>
-          <cylinderGeometry args={[0.013, 0.013, 0.09, 6]} />
-          <meshStandardMaterial
-            color={glass}
-            roughness={0.12}
-            metalness={0.2}
-            transparent
-            opacity={0.5}
-            emissive={halo}
-            emissiveIntensity={0.2}
-          />
-        </mesh>
-        <mesh position={[0, 0.49, 0]}>
-          <cylinderGeometry args={[0.0012, 0.0035, 0.06, 6]} />
-          <meshStandardMaterial color={metal} roughness={0.25} metalness={0.75} />
-        </mesh>
-        <RoofBeacon position={[0, 0.54, 0]} />
-      </group>
+      <RoofAntenna y={roofY + 0.4} />
       </group>
     </group>
   );
@@ -970,11 +1109,11 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
   const floorYs = Array.from({ length: FLOOR_COUNT }, (_, index) => COL_BASE + (index + 1) * FLOOR_H);
 
   useFrame((_, delta) => {
-    const dt = Math.min(delta, 1 / 30);
+    const dt = Math.min(delta, 1 / 24);
     elapsed.current += dt;
     const cycle = constructionProgress(elapsed.current);
-    finish.current = smoothstep((elapsed.current - FINISH_START) / FINISH_SEC);
-    spin.current = easeOutCubic(Math.min(1, elapsed.current / SPIN_IN));
+    finish.current = smootherstep((elapsed.current - FINISH_START) / FINISH_SEC);
+    spin.current = easeInOutCubic(Math.min(1, elapsed.current / SPIN_IN));
     if (root.current) {
       root.current.rotation.y += dt * SPIN_RAD * (0.28 + 0.72 * spin.current);
       if (!built) {
@@ -982,21 +1121,22 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
         wireClip.copy(localWire).applyMatrix4(root.current.matrixWorld);
       }
     }
-    const quantized = cycle >= 1 ? 1 : Math.round(cycle * 50) / 50;
+    const overall = Math.min(1, elapsed.current / (FINISH_START + FINISH_SEC));
+    const quantized = overall >= 1 ? 1 : Math.round(overall * 50) / 50;
     if (onProgress && quantized !== lastSent.current) {
       lastSent.current = quantized;
       onProgress({
         progress: quantized,
-        cost: quantized * COST_MAX,
-        area: quantized * AREA_MAX,
-        concrete: quantized * CONCRETE_MAX,
-        steel: quantized * STEEL_MAX,
-        rebar: quantized * REBAR_MAX,
-        glazing: quantized * GLAZING_MAX,
-        hvac: quantized * HVAC_MAX,
-        electrical: quantized * ELEC_MAX,
-        plumbing: quantized * PLUMB_MAX,
-        fire: quantized * FIRE_MAX,
+        cost: cycle * COST_MAX,
+        area: cycle * AREA_MAX,
+        concrete: cycle * CONCRETE_MAX,
+        steel: cycle * STEEL_MAX,
+        rebar: cycle * REBAR_MAX,
+        glazing: cycle * GLAZING_MAX,
+        hvac: cycle * HVAC_MAX,
+        electrical: cycle * ELEC_MAX,
+        plumbing: cycle * PLUMB_MAX,
+        fire: cycle * FIRE_MAX,
       });
     }
 
@@ -1004,13 +1144,15 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
     if (finish.current >= 1) {
       setBuilt(true);
       return;
-    } else if (finish.current > 0.02) {
-      if (wireGroup.current) wireGroup.current.visible = true;
-      bindClip(wireGroup.current, wirePlanes, 1 - finish.current);
-    } else {
-      if (wireGroup.current) wireGroup.current.visible = true;
-      bindClip(wireGroup.current, [], 1);
     }
+    if (finish.current > 0) {
+      if (wireGroup.current) {
+        wireGroup.current.visible = finish.current < 0.995;
+        bindClip(wireGroup.current, [], 1 - finish.current);
+      }
+      return;
+    }
+    if (wireGroup.current) wireGroup.current.visible = true;
 
     floors.current?.children.forEach((child, index) => {
       const rise = floorReveal(cycle, index);
@@ -1026,7 +1168,7 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
       const t = Math.max(0, (rise - 0.22) / 0.78);
       const fromZ: [number, number, number] = index % 2 === 0 ? [0.2, 0.1, FLY] : [-0.2, 0.1, -FLY];
       flyIn(child, t, [0, storeyBand(index).mid, 0], fromZ, index % 2 === 0 ? 0.08 : -0.08);
-      const inward = 1 - easeOutCubic(t);
+      const inward = 1 - easeInOutCubic(t);
       const [front, back, left, right] = child.children;
       if (front) front.position.z = inward * 0.55;
       if (back) back.position.z = -inward * 0.55;
@@ -1053,7 +1195,7 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
         [CORE_X, COL_H / 2, SHAFT_Z] as [number, number, number],
       ];
       columns.current.children.forEach((child, index) => {
-        const t = Math.min(1, Math.max(0, cycle * 1.35 - index * 0.05));
+        const t = Math.min(1, Math.max(0, cycle * 1.22 - index * 0.035));
         const home = homes[index] ?? [0, COL_H / 2, 0];
         const outward: [number, number, number] = [
           Math.sign(home[0] || 1) * FLY * 0.7,
@@ -1061,18 +1203,18 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
           Math.sign(home[2] || 1) * FLY * 0.55,
         ];
         flyIn(child, t, home, outward, 0);
-        child.scale.set(1, Math.max(0.08, easeOutCubic(t)), 1);
+        child.scale.set(1, Math.max(0.08, easeInOutCubic(t)), 1);
       });
     }
     if (risers.current) {
-      const t = Math.min(1, Math.max(0, (cycle - 0.1) / 0.72));
-      const e = easeOutCubic(t);
+      const t = Math.min(1, Math.max(0, (cycle - 0.08) / 0.7));
+      const e = easeInOutCubic(t);
       risers.current.visible = t > 0.03;
       risers.current.scale.set(1, Math.max(0.06, e), 1);
       risers.current.position.set((1 - e) * 0.9, COL_BASE, (1 - e) * -0.7);
     }
     if (roof.current) {
-      const roofRise = Math.min(1, Math.max(0, (cycle - 0.48) / 0.28));
+      const roofRise = Math.min(1, Math.max(0, (cycle - 0.58) / 0.26));
       flyIn(
         roof.current,
         roofRise,
@@ -1084,7 +1226,7 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
   });
 
   return (
-    <group ref={root} position={[viewW < 540 ? 0.4 : 0.18, -1.58, 0]} scale={viewW < 540 ? 1.08 : 1.14}>
+    <group ref={root} position={[viewW < 540 ? 1.08 : viewW < 900 ? 0.12 : 0, viewW < 540 ? -0.68 : viewW < 900 ? -1.46 : -1.42, 0]} scale={viewW < 540 ? 0.64 : viewW < 900 ? 0.82 : 1.12}>
       <FinishedShell floorYs={floorYs} fade={finish} />
 
       {!built && (
@@ -1127,13 +1269,13 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
             <group key={y} position={[0, y + SLAB_T / 2 + BEAM_T / 2, 0]} scale={0.04}>
               {COL_Z.map((z) => (
                 <mesh key={`x${z}`} position={[0, 0, z]}>
-                  <boxGeometry args={[w - 0.16, 0.02, 0.02]} />
+                  <boxGeometry args={[w - 0.16, BEAM_T, BEAM_T]} />
                   <meshBasicMaterial color={wire} transparent opacity={0.55} />
                 </mesh>
               ))}
               {COL_X.map((x) => (
                 <mesh key={`z${x}`} position={[x, 0, 0]}>
-                  <boxGeometry args={[0.02, 0.02, d - 0.16]} />
+                  <boxGeometry args={[BEAM_T, BEAM_T, d - 0.16]} />
                   <meshBasicMaterial color={wire} transparent opacity={0.55} />
                 </mesh>
               ))}
@@ -1242,9 +1384,10 @@ function CameraRig() {
   const camera = useThree((state) => state.camera as PerspectiveCamera);
   const width = useThree((state) => state.size.width);
   const height = useThree((state) => state.size.height);
-  const target = useMemo(() => new Vector3(0.16, 0.08, 0), []);
+  const target = useMemo(() => new Vector3(0, 0.08, 0), []);
   const home = useMemo(() => new Vector3(), []);
   const pointer = useRef({ x: 0, y: 0 });
+  const eased = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
     const onMove = (event: PointerEvent) => {
@@ -1260,32 +1403,39 @@ function CameraRig() {
     const fovDeg = aspect >= PHI ? 27 : aspect < 0.95 ? 31 : 29;
     camera.fov = fovDeg;
     const fov = (fovDeg * Math.PI) / 180;
-    const pad = aspect < 0.95 ? 1.28 : 1.16;
+    const pad = aspect < 0.95 ? 1.36 : 1.24;
     const dist = Math.max(
       (2.08 * pad) / Math.tan(fov / 2),
       (1.08 * pad) / (Math.tan(fov / 2) * aspect),
     );
     const yaw = aspect < 0.95 ? 0.48 : 0.56;
     const pitch = 0.2;
+    const framed = target.clone();
     home.set(
-      target.x + dist * Math.sin(yaw) * Math.cos(pitch),
-      target.y + dist * Math.sin(pitch),
-      target.z + dist * Math.cos(yaw) * Math.cos(pitch),
+      framed.x + dist * Math.sin(yaw) * Math.cos(pitch),
+      framed.y + dist * Math.sin(pitch),
+      framed.z + dist * Math.cos(yaw) * Math.cos(pitch),
     );
     camera.position.copy(home);
-    camera.lookAt(target);
+    camera.lookAt(framed);
     camera.updateProjectionMatrix();
   }, [camera, height, home, target, width]);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
-    const px = pointer.current.x;
+    const follow = 1 - Math.exp(-Math.min(delta, 1 / 24) * 5.2);
+    eased.current.x += (pointer.current.x - eased.current.x) * follow;
+    eased.current.y += (pointer.current.y - eased.current.y) * follow;
+    const px = eased.current.x;
+    const py = eased.current.y;
+    const width = state.size.width;
     camera.position.set(
       home.x + Math.sin(t * 0.16) * 0.02 + px * 0.05,
-      home.y + Math.sin(t * 0.12) * 0.004,
+      home.y + Math.sin(t * 0.12) * 0.004 + py * 0.02,
       home.z + Math.cos(t * 0.16) * 0.015 - Math.abs(px) * 0.015,
     );
-    camera.lookAt(target.x + px * 0.015, target.y, target.z);
+    const lookX = target.x + px * 0.015;
+    camera.lookAt(lookX, target.y + py * 0.01, target.z);
   });
 
   return null;
@@ -1330,7 +1480,7 @@ function EstimationCanvas({ onProgress }: { onProgress?: (snapshot: EstimateSnap
       camera={{ position: [PHI * 1.7, PHI * 0.92, PHI * 2.1], fov: 38, near: 0.1, far: 40 }}
       style={{ pointerEvents: "none", width: "100%", height: "100%" }}
       gl={{
-        antialias: false,
+        antialias: true,
         alpha: true,
         powerPreference: "high-performance",
         stencil: false,

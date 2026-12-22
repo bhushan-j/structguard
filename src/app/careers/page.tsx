@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
+import ServiceMark from "@/components/ServiceMark";
 import { CONTACT } from "@/content/nav";
 
 export const metadata: Metadata = {
@@ -11,14 +12,17 @@ export const metadata: Metadata = {
 const ROLES = [
   {
     title: "Estimator",
+    slug: "estimation",
     copy: "Quantity takeoffs, trade estimates, conceptual budgets, and bid leveling from PDF, CAD, and specs.",
   },
   {
     title: "BIM modeler",
+    slug: "bim",
     copy: "Architectural, structural, and MEPF models, clash detection, shop drawings, and Revit families.",
   },
   {
     title: "Project controls",
+    slug: "project-management",
     copy: "Baseline schedules, document control, cost and change logs, and procurement tracking.",
   },
 ];
@@ -65,7 +69,8 @@ export default function CareersPage() {
           <ul className="mt-[var(--phi-space-5)] grid gap-[var(--phi-space-4)] sm:grid-cols-3">
             {ROLES.map((role) => (
               <li key={role.title} className="sg-panel">
-                <h3 className="sg-h3">{role.title}</h3>
+                <ServiceMark slug={role.slug} className="mx-auto !h-32 !max-w-[14rem]" />
+                <h3 className="sg-h3 mt-[var(--phi-space-3)]">{role.title}</h3>
                 <p className="sg-body mt-2">{role.copy}</p>
               </li>
             ))}
