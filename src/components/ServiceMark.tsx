@@ -117,24 +117,6 @@ export default function ServiceMark({ slug, className = "" }: { slug: string; cl
     );
   }
 
-  if (slug === "owners") {
-    return (
-      <svg className={frame} viewBox="0 0 320 180" fill="none" aria-hidden style={drift}>
-        <path d="M40 150V70l56-32 56 32v80" className="stroke-accent" strokeWidth="1.5" />
-        <path d="M64 150V88h64v62" className="stroke-accent/40" />
-        <path d="M76 110h16M76 126h16M108 110h16M108 126h16" className="stroke-muted" />
-        <circle cx="96" cy="70" r="8" className="mark-clash stroke-brand" strokeWidth="2" />
-        <text x="176" y="48" className="fill-muted text-[11px]">Budget</text>
-        <rect x="176" y="58" width="120" height="12" rx="2" className="mark-fill fill-accent/30" />
-        <rect x="176" y="58" width="120" height="12" rx="2" className="stroke-line" />
-        <text x="176" y="96" className="fill-muted text-[11px]">Schedule</text>
-        <rect x="176" y="106" width="92" height="12" rx="2" className="mark-gantt fill-brand" />
-        <path className="mark-playhead stroke-brand" d="M176 50v84" strokeWidth="2" />
-        <text x="176" y="148" className="fill-brand-text text-[11px] font-medium">Owner report</text>
-      </svg>
-    );
-  }
-
   if (slug === "project-management") {
 
     return (

@@ -14,12 +14,12 @@ function navClass(active: boolean) {
 }
 
 function linksFor(href: string) {
-  if (href === "/services") {
+  if (href === "/#services") {
     return SERVICES.map((service) => ({ href: service.href, label: service.title }));
   }
   if (href === "/who-we-serve") {
     return AUDIENCES.map((audience) => ({
-      href: `/who-we-serve/${audience.slug}`,
+      href: `/who-we-serve#${audience.slug}`,
       label: audience.title,
     }));
   }
@@ -126,7 +126,7 @@ export default function SiteHeader() {
   const currentPath = pathname !== "/" && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
 
   function active(href: string) {
-    if (href === "/services") return currentPath.startsWith("/services");
+    if (href === "/#services") return currentPath.startsWith("/services");
     if (href === "/who-we-serve") return currentPath.startsWith("/who-we-serve");
     return currentPath === href;
   }

@@ -7,7 +7,7 @@ import { AUDIENCES, SERVICE_LEAVES } from "@/content/nav";
 export const metadata: Metadata = {
   title: "Who we serve | Structguard",
   description:
-    "Pre-construction estimation, BIM coordination, and project controls for general contractors, subcontractors, and owners.",
+    "Pre-construction estimation, BIM coordination, and project controls for general contractors and subcontractors.",
 };
 
 export default function WhoWeServePage() {
@@ -25,27 +25,41 @@ export default function WhoWeServePage() {
       />
 
       <section className="sg-section">
-        <div className="sg-shell grid gap-[var(--phi-space-5)] sm:grid-cols-3">
+        <div className="sg-shell space-y-[var(--phi-space-5)]">
           {AUDIENCES.map((audience) => (
-            <Link
-              key={audience.slug}
-              href={`/who-we-serve/${audience.slug}`}
-              className="sg-panel-link group"
-            >
-              <ServiceMark slug={audience.slug} className="mx-auto !h-32 !max-w-[14rem]" />
-              <div>
-                <h2 className="sg-h2 transition-colors group-hover:text-accent">
-                  {audience.title}
-                </h2>
-                <p className="sg-body mt-3">{audience.summary}</p>
+            <article key={audience.slug} id={audience.slug} className="sg-panel scroll-mt-36">
+              <div className="sg-split sg-split-start items-start">
+                <div className="flex items-center justify-center py-[var(--phi-space-2)]">
+                  <ServiceMark slug={audience.slug} className="mx-auto !h-36 !max-w-[16rem]" />
+                </div>
+                <div>
+                  <h2 className="sg-h2">{audience.title}</h2>
+                  <p className="mt-[var(--phi-space-2)] font-medium text-ink">{audience.summary}</p>
+                  {audience.body.map((paragraph) => (
+                    <p key={paragraph} className="sg-body mt-[var(--phi-space-2)]">
+                      {paragraph}
+                    </p>
+                  ))}
+                  <h3 className="sg-h3 mt-[var(--phi-space-4)]">Relevant services</h3>
+                  <ul className="sg-list mt-[var(--phi-space-2)]">
+                    {audience.links.map((leafSlug) => {
+                      const leaf = SERVICE_LEAVES.find((item) => item.slug === leafSlug);
+                      if (!leaf) throw new Error(`Missing leaf ${leafSlug}`);
+                      return (
+                        <li key={leaf.slug}>
+                          <Link href={`/services/${leaf.slug}`} className="group block">
+                            <span className="font-medium text-ink transition-colors group-hover:text-accent">
+                              {leaf.title}
+                            </span>
+                            <span className="sg-body mt-1 block">{leaf.summary}</span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
               </div>
-              <p className="sg-body mt-[var(--phi-space-4)]">
-                {audience.links
-                  .map((slug) => SERVICE_LEAVES.find((leaf) => leaf.slug === slug)?.title)
-                  .filter(Boolean)
-                  .join(", ")}
-              </p>
-            </Link>
+            </article>
           ))}
         </div>
       </section>

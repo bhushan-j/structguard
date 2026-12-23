@@ -72,25 +72,25 @@ export default function HeroTitle() {
     <h1 ref={root} className="sg-h1 sg-hero-title">
       <span className="sg-hero-title-line">
         <span className="sg-hero-title-left">
-          <Link href="/services#estimation" className="sg-hero-title-link" data-fit="estimation">
+          <Link href="/#estimation" className="sg-hero-title-link sg-reveal-left" data-fit="estimation">
             Estimation
           </Link>
         </span>
         <span className="sg-hero-title-gap" aria-hidden="true" />
         <span className="sg-hero-title-right">
-          <Link href="/services#bim" className="sg-hero-title-link" data-fit="bim">
+          <Link href="/#bim" className="sg-hero-title-link sg-reveal-right" data-fit="bim">
             BIM
           </Link>
         </span>
       </span>
       <span className="sg-hero-title-line">
         <span className="sg-hero-title-left">
-          <Link href="/services#project-management" className="sg-hero-title-link" data-fit="project">
-            Project management
+          <Link href="/#project-management" className="sg-hero-title-link sg-reveal-left sg-reveal-delay-2" data-fit="project">
+            Project Management
           </Link>
         </span>
         <span className="sg-hero-title-gap" aria-hidden="true" />
-        <span className="sg-hero-title-right sg-hero-title-editorial" data-fit="shovel">
+        <span className="sg-hero-title-right sg-hero-title-editorial sg-reveal-right sg-reveal-delay-3" data-fit="shovel">
           before the first shovel
         </span>
       </span>

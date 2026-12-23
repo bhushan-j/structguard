@@ -257,7 +257,7 @@ body {
   }
 
   .sg-chrome-header {
-    z-index: 10;
+    z-index: 50;
     background-color: var(--header-fill);
     transition:
       background-color var(--theme-duration) ease,
@@ -541,6 +541,27 @@ body {
     display: inline-block;
   }
 
+  .sg-reveal-left,
+  .sg-reveal-right {
+    will-change: transform, opacity, clip-path;
+  }
+
+  .sg-reveal-left {
+    animation: sg-reveal-out-left 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  }
+
+  .sg-reveal-right {
+    animation: sg-reveal-out-right 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+  }
+
+  .sg-reveal-delay-2 {
+    animation-delay: 0.55s;
+  }
+
+  .sg-reveal-delay-3 {
+    animation-delay: 0.75s;
+  }
+
   .sg-hero-title-link {
     display: inline-block;
     color: inherit;
@@ -576,10 +597,37 @@ body {
     content: "\00a0";
   }
 
+  .sg-hero-rule {
+    display: block;
+    width: 2rem;
+    height: 2px;
+    margin-bottom: var(--phi-space-2);
+    border-radius: 999px;
+    background: var(--brand);
+  }
+
   .sg-hero-lead {
     margin-top: 0;
-    max-width: 22ch;
+    max-width: 26ch;
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: clamp(0.95rem, 1.35vw, 1.15rem);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+    color: var(--text);
     text-shadow: 0 0 18px var(--hero-fill), 0 0 8px var(--hero-fill);
+  }
+
+  .sg-hero-lead-editorial {
+    display: block;
+    margin-top: 0.25rem;
+    font-family: var(--font-editorial), Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(1rem, 1.45vw, 1.24rem);
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+    color: var(--muted);
   }
 
   .sg-hero-stage {
@@ -676,6 +724,122 @@ body {
     transition: width 0.28s ease;
   }
 
+  .sg-estimate-phase {
+    font-weight: 700;
+    color: var(--brand-text);
+    animation: sg-phase-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .sg-estimate-corner {
+    position: absolute;
+    width: 0.55rem;
+    height: 0.55rem;
+    pointer-events: none;
+    border-color: color-mix(in srgb, var(--brand) 60%, transparent);
+    border-style: solid;
+    border-width: 0;
+  }
+
+  .sg-estimate-corner-tl {
+    top: -0.3rem;
+    left: -0.3rem;
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+
+  .sg-estimate-corner-br {
+    right: -0.3rem;
+    bottom: -0.3rem;
+    border-bottom-width: 1px;
+    border-right-width: 1px;
+  }
+
+  .sg-estimate-scan-wrap {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .sg-estimate-scan {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2.2rem;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      color-mix(in srgb, var(--brand) 18%, transparent) 70%,
+      color-mix(in srgb, var(--brand) 38%, transparent)
+    );
+    border-bottom: 1px solid color-mix(in srgb, var(--brand) 55%, transparent);
+    transform: translateY(-100%);
+    animation: sg-scan-sweep 1.1s ease-out 1 both;
+  }
+
+  .sg-estimate-kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .sg-estimate-live {
+    width: 0.3rem;
+    height: 0.3rem;
+    border-radius: 50%;
+    background: var(--brand);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 60%, transparent);
+    animation: sg-live-pulse 1.6s ease-out infinite;
+  }
+
+  .sg-estimate-live.is-done {
+    animation: none;
+    background: color-mix(in srgb, var(--muted) 60%, transparent);
+  }
+
+  .sg-estimate-bar-segmented i span.is-active {
+    box-shadow: 0 0 6px color-mix(in srgb, var(--brand) 80%, transparent);
+  }
+
+  .sg-estimate-row[data-state="active"] dt,
+  .sg-estimate-row[data-state="active"] .sg-estimate-qty {
+    text-shadow: 0 0 8px color-mix(in srgb, var(--brand) 45%, transparent);
+  }
+
+  .sg-estimate-row[data-state="done"] {
+    animation: sg-row-lock 0.5s ease-out both;
+    animation-delay: calc(var(--row-index, 0) * 35ms);
+  }
+
+  .sg-estimate-bar-segmented {
+    display: flex;
+    gap: 2px;
+    background: none;
+  }
+
+  .sg-estimate-bar-segmented i {
+    flex: 1;
+    overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted) 22%, transparent);
+  }
+
+  .sg-estimate-row dt,
+  .sg-estimate-row dd {
+    transition: color 0.3s ease, opacity 0.3s ease;
+  }
+
+  .sg-estimate-row[data-state="active"] dt,
+  .sg-estimate-row[data-state="active"] .sg-estimate-qty {
+    color: var(--brand-text);
+  }
+
+  .sg-estimate-row[data-state="pending"] dt,
+  .sg-estimate-row[data-state="pending"] dd {
+    opacity: 0.38;
+  }
+
   .sg-estimate-list {
     width: 100%;
     margin-top: 0.28rem;
@@ -751,6 +915,7 @@ body {
     padding-bottom: var(--phi-space-2);
   }
 
+  .sg-page-header .sg-h1,
   .sg-page-header-compact .sg-h1 {
     font-size: clamp(var(--phi-text-lg), 3vw, 2.118rem);
     line-height: var(--phi-leading-tight);
@@ -987,6 +1152,65 @@ body {
   .sg-page-header-compact {
     padding-top: var(--phi-space-3);
     padding-bottom: var(--phi-space-2);
+  }
+}
+
+@keyframes sg-reveal-out-left {
+  from {
+    opacity: 0;
+    transform: translateX(1.6rem);
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes sg-reveal-out-right {
+  from {
+    opacity: 0;
+    transform: translateX(-1.6rem);
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes sg-phase-in {
+  from { opacity: 0; transform: translateY(0.35em); filter: blur(2px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+@keyframes sg-scan-sweep {
+  0% { transform: translateY(-100%); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(calc(100% + 2.2rem)); opacity: 0; }
+}
+
+@keyframes sg-live-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 60%, transparent); }
+  70% { box-shadow: 0 0 0 0.45rem color-mix(in srgb, var(--brand) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 0%, transparent); }
+}
+
+@keyframes sg-row-lock {
+  0% { background-color: color-mix(in srgb, var(--brand) 22%, transparent); }
+  100% { background-color: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-reveal-left,
+  .sg-reveal-right,
+  .sg-estimate-phase,
+  .sg-estimate-scan,
+  .sg-estimate-live,
+  .sg-estimate-row[data-state="done"] {
+    animation: none;
   }
 }
 

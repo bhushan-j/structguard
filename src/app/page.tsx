@@ -1,10 +1,11 @@
 import EstimationHero from "@/components/EstimationHero";
 import HeroTitle from "@/components/HeroTitle";
+import ServicesContent from "@/components/ServicesContent";
 
 export default function HomePage() {
   return (
-    <main className="relative z-30 flex min-h-0 flex-1 flex-col">
-      <section className="sg-hero relative flex min-h-0 flex-1 overflow-hidden">
+    <main className="relative flex min-h-0 flex-1 flex-col">
+      <section className="sg-hero relative flex min-h-[calc(100dvh-var(--sg-chrome-top))] overflow-hidden">
         <div className="sg-hero-backdrop">
           <div className="sg-shell sg-hero-backdrop-inner">
             <HeroTitle />
@@ -15,13 +16,18 @@ export default function HomePage() {
         </div>
         <div className="sg-shell sg-hero-inner relative flex-1">
           <div className="sg-hero-copy">
-            <p className="sg-lead sg-hero-lead">
-              Quantity takeoffs, coordinated models, and project controls for contractors,
-              subcontractors, and owners.
+            <span className="sg-hero-rule" aria-hidden="true" />
+            <p className="sg-hero-lead">
+              Quantity takeoffs, coordinated models, and project controls
+              <span className="sg-hero-lead-editorial">
+                for contractors, subcontractors, and owners.
+              </span>
             </p>
           </div>
         </div>
       </section>
+
+      <ServicesContent showHeading />
     </main>
   );
 }

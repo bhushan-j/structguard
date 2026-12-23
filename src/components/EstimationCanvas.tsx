@@ -17,6 +17,8 @@ import {
 
 export type EstimateSnapshot = {
   progress: number;
+  phase: number;
+  phaseProgress: number;
   cost: number;
   area: number;
   concrete: number;
@@ -202,7 +204,8 @@ function useScenePalette(): ScenePalette {
   return dark ? DARK_PALETTE : LIGHT_PALETTE;
 }
 
-const CYCLE_SEC = 4.7;
+const CYCLE_SEC = 6.4;
+const PHASE_BOUNDS = [0, 0.12, 0.55, 0.78, 1] as const;
 const COST_MAX = 18.4;
 const AREA_MAX = 12400;
 const CONCRETE_MAX = 486;
@@ -237,7 +240,7 @@ const PLINTH_T = 0.08;
 const PLINTH_PAD = 0.14;
 const COL_H = FLOOR_COUNT * FLOOR_H;
 const COL_MID = COL_BASE + COL_H / 2;
-const FINISH_START = 4.55;
+const FINISH_START = 6.4;
 const FINISH_SEC = 1.7;
 const SPIN_RAD = 0.32;
 const SPIN_IN = 1.7;
@@ -275,6 +278,19 @@ function floorSize() {
 
 function constructionProgress(elapsed: number) {
   return Math.min(1, elapsed / CYCLE_SEC);
+}
+
+function phaseLocal(cycle: number, phase: number) {
+  const a = PHASE_BOUNDS[phase];
+  const b = PHASE_BOUNDS[phase + 1];
+  return Math.min(1, Math.max(0, (cycle - a) / (b - a)));
+}
+
+function phaseIndex(cycle: number) {
+  if (cycle >= 1) return 4;
+  let phase = 0;
+  while (phase < 3 && cycle >= PHASE_BOUNDS[phase + 1]) phase += 1;
+  return phase;
 }
 
 function floorReveal(cycle: number, index: number) {
@@ -1098,6 +1114,8 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
   const stairs = useRef<Group>(null);
   const risers = useRef<Group>(null);
   const roof = useRef<Group>(null);
+  const plinth = useRef<Mesh>(null);
+  const scan = useRef<Mesh>(null);
   const lastSent = useRef(-1);
   const elapsed = useRef(0);
   const finish = useRef(0);
@@ -1121,23 +1139,45 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
         wireClip.copy(localWire).applyMatrix4(root.current.matrixWorld);
       }
     }
+    const foundation = phaseLocal(cycle, 0);
+    const structure = phaseLocal(cycle, 1);
+    const services = phaseLocal(cycle, 2);
+    const enclosure = phaseLocal(cycle, 3);
+    const structureCycle = structure * 1.1;
+    const servicesCycle = services * 0.84;
+    const enclosureCycle = enclosure * 0.84;
+    const phase = phaseIndex(cycle);
+
     const overall = Math.min(1, elapsed.current / (FINISH_START + FINISH_SEC));
     const quantized = overall >= 1 ? 1 : Math.round(overall * 50) / 50;
     if (onProgress && quantized !== lastSent.current) {
       lastSent.current = quantized;
+      const slabs = 0.2 * foundation + 0.8 * structure;
       onProgress({
         progress: quantized,
+        phase,
+        phaseProgress: phase >= 4 ? 1 : phaseLocal(cycle, phase),
         cost: cycle * COST_MAX,
-        area: cycle * AREA_MAX,
-        concrete: cycle * CONCRETE_MAX,
-        steel: cycle * STEEL_MAX,
-        rebar: cycle * REBAR_MAX,
-        glazing: cycle * GLAZING_MAX,
-        hvac: cycle * HVAC_MAX,
-        electrical: cycle * ELEC_MAX,
-        plumbing: cycle * PLUMB_MAX,
-        fire: cycle * FIRE_MAX,
+        area: structure * AREA_MAX,
+        concrete: slabs * CONCRETE_MAX,
+        steel: structure * STEEL_MAX,
+        rebar: slabs * REBAR_MAX,
+        glazing: enclosure * GLAZING_MAX,
+        hvac: services * HVAC_MAX,
+        electrical: services * ELEC_MAX,
+        plumbing: services * PLUMB_MAX,
+        fire: services * FIRE_MAX,
       });
+    }
+
+    if (scan.current) {
+      const front =
+        phase === 0
+          ? PLINTH_MID + (PLINTH_T / 2) * foundation
+          : COL_BASE +
+            COL_H * (phase === 1 ? Math.min(1, structureCycle / 0.84) : phase === 2 ? services : enclosure);
+      scan.current.position.y = front;
+      scan.current.visible = !built && phase < 4 && finish.current <= 0;
     }
 
     if (built) return;
@@ -1153,18 +1193,19 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
       return;
     }
     if (wireGroup.current) wireGroup.current.visible = true;
+    if (plinth.current) plinth.current.scale.y = Math.max(0.02, easeInOutCubic(foundation));
 
     floors.current?.children.forEach((child, index) => {
-      const rise = floorReveal(cycle, index);
+      const rise = floorReveal(structureCycle, index);
       flyIn(child, rise, [0, floorYs[index], 0], flyDir(index), index % 2 === 0 ? 0.22 : -0.22);
     });
     beams.current?.children.forEach((child, index) => {
-      const rise = floorReveal(cycle, index);
+      const rise = floorReveal(structureCycle, index);
       const t = Math.max(0, (rise - 0.12) / 0.88);
       flyIn(child, t, [0, floorYs[index] + SLAB_T / 2 + BEAM_T / 2, 0], flyDir(index + 2), index % 2 === 0 ? -0.16 : 0.16);
     });
     facade.current?.children.forEach((child, index) => {
-      const rise = floorReveal(cycle, index);
+      const rise = floorReveal(enclosureCycle, index);
       const t = Math.max(0, (rise - 0.22) / 0.78);
       const fromZ: [number, number, number] = index % 2 === 0 ? [0.2, 0.1, FLY] : [-0.2, 0.1, -FLY];
       flyIn(child, t, [0, storeyBand(index).mid, 0], fromZ, index % 2 === 0 ? 0.08 : -0.08);
@@ -1176,13 +1217,13 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
       if (right) right.position.x = inward * 0.65;
     });
     electrical.current?.children.forEach((child, index) => {
-      const rise = floorReveal(cycle, index);
+      const rise = floorReveal(servicesCycle, index);
       const t = Math.max(0, (rise - 0.35) / 0.65);
       flyIn(child, t, [0, 0, 0], flyDir(index + 4), 0);
       child.scale.set(1, 1, 1);
     });
     stairs.current?.children.forEach((child, index) => {
-      const rise = floorReveal(cycle, index);
+      const rise = floorReveal(structureCycle, index);
       const t = Math.max(0, (rise - 0.18) / 0.82);
       const fromX = index % 2 === 0 ? -FLY : FLY;
       flyIn(child, t, [0, 0, 0], [fromX, 0.25, 0.15], index % 2 === 0 ? 0.18 : -0.18);
@@ -1195,7 +1236,7 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
         [CORE_X, COL_H / 2, SHAFT_Z] as [number, number, number],
       ];
       columns.current.children.forEach((child, index) => {
-        const t = Math.min(1, Math.max(0, cycle * 1.22 - index * 0.035));
+        const t = Math.min(1, Math.max(0, structureCycle * 1.22 - index * 0.035));
         const home = homes[index] ?? [0, COL_H / 2, 0];
         const outward: [number, number, number] = [
           Math.sign(home[0] || 1) * FLY * 0.7,
@@ -1207,14 +1248,14 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
       });
     }
     if (risers.current) {
-      const t = Math.min(1, Math.max(0, (cycle - 0.08) / 0.7));
+      const t = Math.min(1, Math.max(0, (servicesCycle - 0.08) / 0.7));
       const e = easeInOutCubic(t);
       risers.current.visible = t > 0.03;
       risers.current.scale.set(1, Math.max(0.06, e), 1);
       risers.current.position.set((1 - e) * 0.9, COL_BASE, (1 - e) * -0.7);
     }
     if (roof.current) {
-      const roofRise = Math.min(1, Math.max(0, (cycle - 0.58) / 0.26));
+      const roofRise = Math.min(1, Math.max(0, (structureCycle - 0.58) / 0.26));
       flyIn(
         roof.current,
         roofRise,
@@ -1230,8 +1271,15 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
       <FinishedShell floorYs={floorYs} fade={finish} />
 
       {!built && (
+        <mesh ref={scan} position={[0, PLINTH_MID, 0]}>
+          <boxGeometry args={[FLOOR_W0 + 0.08, 0.004, FLOOR_D0 + 0.08]} />
+          <meshBasicMaterial color={wire} transparent opacity={0.32} depthWrite={false} />
+        </mesh>
+      )}
+
+      {!built && (
       <group ref={wireGroup}>
-      <mesh position={[0, PLINTH_MID, 0]}>
+      <mesh ref={plinth} position={[0, PLINTH_MID, 0]} scale={[1, 0.02, 1]}>
         <boxGeometry args={[FLOOR_W0 + PLINTH_PAD * 2, PLINTH_T, FLOOR_D0 + PLINTH_PAD * 2]} />
         <meshBasicMaterial color={wire} transparent opacity={0.12} />
       </mesh>

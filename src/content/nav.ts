@@ -37,7 +37,7 @@ export const EMAIL_CHECKLIST = [
 export const SERVICES = [
   {
     slug: "estimation",
-    href: "/services#estimation",
+    href: "/#estimation",
     title: "Estimation",
     headline: "Quantities and costs before you bid.",
     story: "Quantities stay tied to the sheets, specs, and addenda you will bid.",
@@ -75,7 +75,7 @@ export const SERVICES = [
   },
   {
     slug: "bim",
-    href: "/services#bim",
+    href: "/#bim",
     title: "BIM",
     headline: "A coordinated model before the field finds the clash.",
     story:
@@ -114,7 +114,7 @@ export const SERVICES = [
   },
   {
     slug: "project-management",
-    href: "/services#project-management",
+    href: "/#project-management",
     title: "Project management",
     headline: "Controls that follow the estimate into the build.",
     story: "Schedule, documents, cost, changes, and procurement stay tied to the awarded baseline.",
@@ -165,7 +165,7 @@ export const ENGAGEMENT_STEPS = [
 
 export const PRIMARY_NAV = [
   { href: "/about", label: "About" },
-  { href: "/services", label: "Services" },
+  { href: "/#services", label: "Services" },
   { href: "/who-we-serve", label: "Who we serve" },
   { href: "/careers", label: "Careers" },
   { href: "/contact", label: "Contact" },
@@ -301,16 +301,6 @@ export const AUDIENCES = [
       "For active jobs, we coordinate MEPF and structural models to clear clashes early and produce construction-ready shop drawings directly from the coordinated geometry.",
     ],
     links: ["quantity-takeoff", "bid-package", "clash-coordination", "shop-drawings"],
-  },
-  {
-    slug: "owners",
-    title: "Owners",
-    summary: "Early conceptual budgets, renovation scan-to-BIM, 4D–7D model data, and independent cost and schedule controls.",
-    body: [
-      "We help owners test budgets early with conceptual estimates, compare bids on equal scope, and maintain clear visibility into schedule, change orders, and commercial performance during delivery.",
-      "For renovations and long-term operations, we convert 2D sets or laser scans into as-built 3D models and extend BIM data into 4D–7D scheduling, BOQ, sustainability, and facility management.",
-    ],
-    links: ["conceptual-budget", "cad-scan-to-bim", "bim-dimensions", "project-controls"],
   },
 ] as const;
 

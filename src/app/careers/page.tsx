@@ -31,7 +31,7 @@ export default function CareersPage() {
   return (
     <main>
       <PageHeader
-        title="Work on estimates, models, and controls before the shovel."
+        title="Careers built on the drawings, from takeoff to delivery."
         actions={
           <>
             <a href={`mailto:${CONTACT.email}?subject=Careers`} className="sg-btn-primary">
@@ -66,12 +66,18 @@ export default function CareersPage() {
             We review general applications year-round. If you work in estimation, BIM, or project
             controls, send your CV and a short note about your trade or discipline focus.
           </p>
-          <ul className="mt-[var(--phi-space-5)] grid gap-[var(--phi-space-4)] sm:grid-cols-3">
+          <ul className="mt-[var(--phi-space-5)] flex flex-col gap-[var(--phi-space-4)]">
             {ROLES.map((role) => (
               <li key={role.title} className="sg-panel">
-                <ServiceMark slug={role.slug} className="mx-auto !h-32 !max-w-[14rem]" />
-                <h3 className="sg-h3 mt-[var(--phi-space-3)]">{role.title}</h3>
-                <p className="sg-body mt-2">{role.copy}</p>
+                <div className="sg-split sg-split-start items-center">
+                  <div className="flex items-center justify-center py-[var(--phi-space-2)]">
+                    <ServiceMark slug={role.slug} className="mx-auto !h-32 !max-w-[14rem]" />
+                  </div>
+                  <div>
+                    <h3 className="sg-h3">{role.title}</h3>
+                    <p className="sg-body mt-2">{role.copy}</p>
+                  </div>
+                </div>
               </li>
             ))}
           </ul>

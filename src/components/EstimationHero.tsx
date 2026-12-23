@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import dynamic from "next/dynamic";
 import type { EstimateSnapshot } from "@/components/EstimationCanvas";
 
@@ -11,6 +11,8 @@ const EstimationCanvas = dynamic(() => import("@/components/EstimationCanvas"), 
 
 const EMPTY: EstimateSnapshot = {
   progress: 0,
+  phase: 0,
+  phaseProgress: 0,
   cost: 0,
   area: 0,
   concrete: 0,
@@ -23,23 +25,32 @@ const EMPTY: EstimateSnapshot = {
   fire: 0,
 };
 
+const PHASES = ["Foundation", "Structure", "MEPF", "Enclosure"] as const;
+
 const ROWS: {
-  key: keyof EstimateSnapshot;
+  key: Exclude<keyof EstimateSnapshot, "progress" | "phase" | "phaseProgress">;
   label: string;
   unit: string;
+  phases: readonly number[];
   money?: boolean;
 }[] = [
-  { key: "cost", label: "Cost", unit: "M", money: true },
-  { key: "area", label: "GFA", unit: "sf" },
-  { key: "concrete", label: "Concrete", unit: "cy" },
-  { key: "steel", label: "Steel", unit: "t" },
-  { key: "rebar", label: "Rebar", unit: "t" },
-  { key: "glazing", label: "Glazing", unit: "sf" },
-  { key: "hvac", label: "HVAC", unit: "lf" },
-  { key: "electrical", label: "Elec.", unit: "lf" },
-  { key: "plumbing", label: "Plumbing", unit: "lf" },
-  { key: "fire", label: "Fire", unit: "hd" },
+  { key: "cost", label: "Cost", unit: "M", money: true, phases: [0, 1, 2, 3] },
+  { key: "area", label: "GFA", unit: "sf", phases: [1] },
+  { key: "concrete", label: "Concrete", unit: "cy", phases: [0, 1] },
+  { key: "steel", label: "Steel", unit: "t", phases: [1] },
+  { key: "rebar", label: "Rebar", unit: "t", phases: [0, 1] },
+  { key: "glazing", label: "Glazing", unit: "sf", phases: [3] },
+  { key: "hvac", label: "HVAC", unit: "lf", phases: [2] },
+  { key: "electrical", label: "Elec.", unit: "lf", phases: [2] },
+  { key: "plumbing", label: "Plumbing", unit: "lf", phases: [2] },
+  { key: "fire", label: "Fire", unit: "hd", phases: [2] },
 ];
+
+function rowState(phases: readonly number[], phase: number) {
+  if (phase >= 4 || phases.every((p) => p < phase)) return "done";
+  if (phases.includes(phase)) return phases.length === 4 ? "done" : "active";
+  return "pending";
+}
 
 function formatValue(value: number, money?: boolean) {
   if (money) return value.toFixed(1);
@@ -56,17 +67,52 @@ function EstimateBoard({ stats }: { stats: EstimateSnapshot }) {
         transform: `scale(${0.92 + stats.progress * 0.08})`,
       }}
     >
-      <p className="sg-estimate-kicker">Estimation panel</p>
+      <span className="sg-estimate-corner sg-estimate-corner-tl" aria-hidden />
+      <span className="sg-estimate-corner sg-estimate-corner-br" aria-hidden />
+      <span className="sg-estimate-scan-wrap" aria-hidden>
+        <span key={stats.phase} className="sg-estimate-scan" />
+      </span>
+      <p className="sg-estimate-kicker">
+        <span
+          className={`sg-estimate-live${stats.progress >= 1 ? " is-done" : ""}`}
+          aria-hidden
+        />
+        Estimation panel
+      </p>
       <div className="sg-estimate-progress">
-        <span>Completion</span>
+        <span key={stats.phase} className="sg-estimate-phase">
+          {stats.phase >= 4 ? "Complete" : PHASES[stats.phase]}
+        </span>
         <strong>{Math.round(stats.progress * 100)}%</strong>
       </div>
-      <div className="sg-estimate-bar">
-        <span style={{ width: `${Math.round(stats.progress * 100)}%` }} />
+      <div className="sg-estimate-bar sg-estimate-bar-segmented">
+        {PHASES.map((name, index) => {
+          const isActive = stats.phase === index && stats.phaseProgress < 1;
+          return (
+            <i key={name}>
+              <span
+                className={isActive ? "is-active" : undefined}
+                style={{
+                  width:
+                    stats.phase > index
+                      ? "100%"
+                      : stats.phase === index
+                        ? `${Math.round(stats.phaseProgress * 100)}%`
+                        : "0%",
+                }}
+              />
+            </i>
+          );
+        })}
       </div>
       <dl className="sg-estimate-list">
-        {ROWS.map((row) => (
-          <div className="sg-estimate-row" key={row.key}>
+        {ROWS.map((row, index) => (
+          <div
+            className="sg-estimate-row"
+            data-state={rowState(row.phases, stats.phase)}
+            style={{ "--row-index": index } as CSSProperties}
+            key={row.key}
+          >
             <dt>{row.label}</dt>
             <dd className="sg-estimate-qty">
               {row.money ? "$" : null}
