@@ -1,10 +1,12 @@
 import Link from "next/link";
 import ServiceMark from "@/components/ServiceMark";
+import ServicesBackground from "@/components/backgrounds/ServicesBackground";
 import { ENGAGEMENT_STEPS, SERVICES } from "@/content/nav";
 
 export default function ServicesContent({ showHeading = false }: { showHeading?: boolean }) {
   return (
-    <div id="services" className="scroll-mt-[var(--sg-chrome-top)]">
+    <div id="services" className="relative isolate scroll-mt-[var(--sg-chrome-top)]">
+      <ServicesBackground />
       {showHeading ? (
         <header className="sg-shell sg-page-header sg-page-header-compact">
           <h2 className="sg-h1 sg-page-header-title max-w-3xl">

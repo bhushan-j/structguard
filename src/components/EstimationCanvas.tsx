@@ -1,8 +1,19 @@
 "use client";
 
-import { createContext, memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  memo,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MutableRefObject,
+} from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Line } from "@react-three/drei";
+import HeroBlueprintEnvironment from "@/components/backgrounds/HeroBlueprintEnvironment";
 import {
   Mesh,
   MeshStandardMaterial,
@@ -19,7 +30,7 @@ export type EstimateSnapshot = {
   progress: number;
   phase: number;
   phaseProgress: number;
-  cost: number;
+  elevation: number;
   area: number;
   concrete: number;
   steel: number;
@@ -127,25 +138,25 @@ const DARK_PALETTE: ScenePalette = {
 
 const LIGHT_PALETTE: ScenePalette = {
   wire: "#ff6a13",
-  elec: "#4d6a88",
+  elec: "#2e5c9a",
   fire: "#ff6a13",
-  plumb: "#4d6a88",
-  glass: "#b4cce8",
-  glassAttenuation: "#d4e4f6",
+  plumb: "#2e5c9a",
+  glass: "#9bc2f0",
+  glassAttenuation: "#c4defa",
   glassEmissive: "#ff7a14",
   glassEmissiveIntensity: 0.26,
   envMapIntensity: 0.95,
-  grid: "#6a88a8",
-  sky: "#f2f6fb",
-  ground: "#e4eef8",
-  fill: "#c4daf0",
+  grid: "#4c7bc0",
+  sky: "#edf4fc",
+  ground: "#dce9f8",
+  fill: "#b2d2f5",
   key: "#fff3e4",
   spot: "#ff6a13",
-  shadow: "#4a6280",
-  concrete: "#88a4c0",
-  concreteDark: "#5c7a98",
-  pillar: "#5a7a98",
-  pillarLarge: "#476882",
+  shadow: "#2b528a",
+  concrete: "#6f9bd2",
+  concreteDark: "#3e6ca8",
+  pillar: "#3b6aa8",
+  pillarLarge: "#29548f",
   pillarMetalness: 0.48,
   pillarLargeMetalness: 0.58,
   pillarRoughness: 0.32,
@@ -156,9 +167,9 @@ const LIGHT_PALETTE: ScenePalette = {
   pillarLargeClearcoat: 0.28,
   pillarClearcoatRoughness: 0.38,
   pillarLargeClearcoatRoughness: 0.3,
-  frame: "#3d5c78",
-  metal: "#4a6a88",
-  mullion: "#2c4a66",
+  frame: "#234c85",
+  metal: "#2f5d9c",
+  mullion: "#15386b",
   halo: "#ff6a13",
   interior: "#ff7a14",
   interiorGlow: 0.48,
@@ -206,7 +217,6 @@ function useScenePalette(): ScenePalette {
 
 const CYCLE_SEC = 6.4;
 const PHASE_BOUNDS = [0, 0.12, 0.55, 0.78, 1] as const;
-const COST_MAX = 18.4;
 const AREA_MAX = 12400;
 const CONCRETE_MAX = 486;
 const STEEL_MAX = 86;
@@ -1100,7 +1110,50 @@ function FinishedShell({
   );
 }
 
-function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) => void }) {
+function buildingTransform(viewW: number) {
+  return {
+    position: [
+      viewW < 540 ? 1.08 : viewW < 900 ? 0.12 : 0,
+      viewW < 540 ? -0.68 : viewW < 900 ? -1.46 : -1.42,
+      0,
+    ] as [number, number, number],
+    scale: viewW < 540 ? 0.64 : viewW < 900 ? 0.82 : 1.12,
+  };
+}
+
+function BlueprintStage({
+  isDark,
+  scanHandoff,
+  scanMeters,
+}: {
+  isDark: boolean;
+  scanHandoff: MutableRefObject<number>;
+  scanMeters: MutableRefObject<number>;
+}) {
+  const viewW = useThree((state) => state.size.width);
+  const { position, scale } = buildingTransform(viewW);
+  return (
+    <group position={position} scale={scale}>
+      <HeroBlueprintEnvironment
+        theme={isDark ? "dark" : "light"}
+        buildingHeight={COL_BASE + COL_H}
+        footprint={FLOOR_W0 + PLINTH_PAD * 2}
+        scanActive={scanHandoff}
+        scanMeters={scanMeters}
+      />
+    </group>
+  );
+}
+
+function Building({
+  onProgress,
+  scanHandoff,
+  scanMeters,
+}: {
+  onProgress?: (snapshot: EstimateSnapshot) => void;
+  scanHandoff?: MutableRefObject<number>;
+  scanMeters?: MutableRefObject<number>;
+}) {
   const { wire, elec, fire, plumb } = useContext(PaletteContext);
   const viewW = useThree((state) => state.size.width);
   const [built, setBuilt] = useState(false);
@@ -1117,12 +1170,10 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
   const plinth = useRef<Mesh>(null);
   const scan = useRef<Mesh>(null);
   const lastSent = useRef(-1);
+  const lastElevation = useRef(-1);
   const elapsed = useRef(0);
   const finish = useRef(0);
   const spin = useRef(0);
-  const localWire = useMemo(() => new Plane(new Vector3(1, 0, 0), 0), []);
-  const wireClip = useMemo(() => new Plane(new Vector3(1, 0, 0), 0), []);
-  const wirePlanes = useMemo(() => [wireClip], [wireClip]);
 
   const floorYs = Array.from({ length: FLOOR_COUNT }, (_, index) => COL_BASE + (index + 1) * FLOOR_H);
 
@@ -1131,14 +1182,9 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
     elapsed.current += dt;
     const cycle = constructionProgress(elapsed.current);
     finish.current = smootherstep((elapsed.current - FINISH_START) / FINISH_SEC);
+    if (scanHandoff) scanHandoff.current = finish.current;
     spin.current = easeInOutCubic(Math.min(1, elapsed.current / SPIN_IN));
-    if (root.current) {
-      root.current.rotation.y += dt * SPIN_RAD * (0.28 + 0.72 * spin.current);
-      if (!built) {
-        root.current.updateWorldMatrix(true, false);
-        wireClip.copy(localWire).applyMatrix4(root.current.matrixWorld);
-      }
-    }
+    if (root.current) root.current.rotation.y += dt * SPIN_RAD * (0.28 + 0.72 * spin.current);
     const foundation = phaseLocal(cycle, 0);
     const structure = phaseLocal(cycle, 1);
     const services = phaseLocal(cycle, 2);
@@ -1148,34 +1194,54 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
     const enclosureCycle = enclosure * 0.84;
     const phase = phaseIndex(cycle);
 
-    const overall = Math.min(1, elapsed.current / (FINISH_START + FINISH_SEC));
-    const quantized = overall >= 1 ? 1 : Math.round(overall * 50) / 50;
-    if (onProgress && quantized !== lastSent.current) {
+    const front =
+      phase === 0
+        ? PLINTH_MID + (PLINTH_T / 2) * foundation
+        : COL_BASE +
+          COL_H * (phase === 1 ? Math.min(1, structureCycle / 0.84) : phase === 2 ? services : enclosure);
+
+    const scanning = finish.current > 0.05 && Boolean(scanMeters);
+    const scanFraction = scanning && scanMeters ? Math.max(0, Math.min(1, scanMeters.current / 40)) : 0;
+    const overall = scanning ? scanFraction : Math.min(1, elapsed.current / (FINISH_START + FINISH_SEC));
+    const quantized = Math.round(overall * 50) / 50;
+    const rawElevation =
+      scanning && scanMeters
+        ? scanMeters.current
+        : Math.max(0, Math.min(40, (front / (COL_BASE + COL_H)) * 40));
+    const quantizedElevation = Math.round(rawElevation * 5) / 5;
+    if (onProgress && (quantized !== lastSent.current || quantizedElevation !== lastElevation.current)) {
       lastSent.current = quantized;
-      const slabs = 0.2 * foundation + 0.8 * structure;
+      lastElevation.current = quantizedElevation;
+      const panelPhase = scanning ? phaseIndex(scanFraction) : phase;
+      const panelPhaseProgress = scanning
+        ? panelPhase >= 4
+          ? 1
+          : phaseLocal(scanFraction, panelPhase)
+        : phase >= 4
+          ? 1
+          : phaseLocal(cycle, phase);
+      const slabs = scanning ? scanFraction : 0.2 * foundation + 0.8 * structure;
+      const structFactor = scanning ? scanFraction : structure;
+      const servicesFactor = scanning ? scanFraction : services;
+      const enclosureFactor = scanning ? scanFraction : enclosure;
       onProgress({
         progress: quantized,
-        phase,
-        phaseProgress: phase >= 4 ? 1 : phaseLocal(cycle, phase),
-        cost: cycle * COST_MAX,
-        area: structure * AREA_MAX,
+        phase: panelPhase,
+        phaseProgress: panelPhaseProgress,
+        elevation: quantizedElevation,
+        area: structFactor * AREA_MAX,
         concrete: slabs * CONCRETE_MAX,
-        steel: structure * STEEL_MAX,
+        steel: structFactor * STEEL_MAX,
         rebar: slabs * REBAR_MAX,
-        glazing: enclosure * GLAZING_MAX,
-        hvac: services * HVAC_MAX,
-        electrical: services * ELEC_MAX,
-        plumbing: services * PLUMB_MAX,
-        fire: services * FIRE_MAX,
+        glazing: enclosureFactor * GLAZING_MAX,
+        hvac: servicesFactor * HVAC_MAX,
+        electrical: servicesFactor * ELEC_MAX,
+        plumbing: servicesFactor * PLUMB_MAX,
+        fire: servicesFactor * FIRE_MAX,
       });
     }
 
     if (scan.current) {
-      const front =
-        phase === 0
-          ? PLINTH_MID + (PLINTH_T / 2) * foundation
-          : COL_BASE +
-            COL_H * (phase === 1 ? Math.min(1, structureCycle / 0.84) : phase === 2 ? services : enclosure);
       scan.current.position.y = front;
       scan.current.visible = !built && phase < 4 && finish.current <= 0;
     }
@@ -1267,7 +1333,7 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
   });
 
   return (
-    <group ref={root} position={[viewW < 540 ? 1.08 : viewW < 900 ? 0.12 : 0, viewW < 540 ? -0.68 : viewW < 900 ? -1.46 : -1.42, 0]} scale={viewW < 540 ? 0.64 : viewW < 900 ? 0.82 : 1.12}>
+    <group ref={root} {...buildingTransform(viewW)}>
       <FinishedShell floorYs={floorYs} fade={finish} />
 
       {!built && (
@@ -1304,14 +1370,14 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
       </group>
 
       <group ref={floors}>
-        {floorYs.map((y, index) => {
+        {floorYs.map((y) => {
           const { w, d } = floorSize();
           return <FloorPlate key={y} y={0} w={w} d={d} />;
         })}
       </group>
 
       <group ref={beams}>
-        {floorYs.map((y, index) => {
+        {floorYs.map((y) => {
           const { w, d } = floorSize();
           return (
             <group key={y} position={[0, y + SLAB_T / 2 + BEAM_T / 2, 0]} scale={0.04}>
@@ -1413,7 +1479,7 @@ function Building({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) =>
       </group>
 
       <group ref={electrical}>
-        {floorYs.map((y, index) => {
+        {floorYs.map((y) => {
           const { w, d } = floorSize();
           return <FloorServices key={y} y={y - 0.08} w={w} d={d} />;
         })}
@@ -1476,7 +1542,6 @@ function CameraRig() {
     eased.current.y += (pointer.current.y - eased.current.y) * follow;
     const px = eased.current.x;
     const py = eased.current.y;
-    const width = state.size.width;
     camera.position.set(
       home.x + Math.sin(t * 0.16) * 0.02 + px * 0.05,
       home.y + Math.sin(t * 0.12) * 0.004 + py * 0.02,
@@ -1511,6 +1576,8 @@ function SceneAtmosphere() {
 function EstimationCanvas({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) => void }) {
   const palette = useScenePalette();
   const [playing, setPlaying] = useState(true);
+  const scanHandoff = useRef(0);
+  const scanMeters = useRef(0);
 
   useEffect(() => {
     const sync = () => setPlaying(!document.hidden);
@@ -1544,7 +1611,8 @@ function EstimationCanvas({ onProgress }: { onProgress?: (snapshot: EstimateSnap
       <PaletteContext.Provider value={palette}>
         <CameraRig />
         <SceneAtmosphere />
-        <Building onProgress={onProgress} />
+        <BlueprintStage isDark={palette === DARK_PALETTE} scanHandoff={scanHandoff} scanMeters={scanMeters} />
+        <Building onProgress={onProgress} scanHandoff={scanHandoff} scanMeters={scanMeters} />
       </PaletteContext.Provider>
     </Canvas>
   );

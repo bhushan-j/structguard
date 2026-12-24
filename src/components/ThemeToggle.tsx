@@ -2,16 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-type Choice = "system" | "light" | "dark";
-
-function MonitorIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
-      <rect x="3" y="4" width="18" height="13" rx="2" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M8 20h8M12 17v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
-  );
-}
+type Theme = "light" | "dark";
 
 function SunIcon() {
   return (
@@ -40,40 +31,42 @@ function MoonIcon() {
   );
 }
 
-const OPTIONS: { id: Choice; label: string; icon: typeof SunIcon }[] = [
-  { id: "system", label: "System", icon: MonitorIcon },
+const OPTIONS: { id: Theme; label: string; icon: typeof SunIcon }[] = [
   { id: "light", label: "Light", icon: SunIcon },
   { id: "dark", label: "Dark", icon: MoonIcon },
 ];
 
-function applyTheme(choice: Choice) {
-  const root = document.documentElement;
-  if (choice === "system") root.removeAttribute("data-theme");
-  else root.setAttribute("data-theme", choice);
-}
-
 export default function ThemeToggle() {
-  const [choice, setChoice] = useState<Choice>("system");
+  const [theme, setTheme] = useState<Theme | null>(null);
 
   useEffect(() => {
-    const stored = window.localStorage.getItem("theme");
-    const next: Choice = stored === "light" || stored === "dark" ? stored : "system";
-    setChoice(next);
-    applyTheme(next);
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const sync = () => {
+      const stored = window.localStorage.getItem("theme");
+      if (stored === "light" || stored === "dark") {
+        document.documentElement.setAttribute("data-theme", stored);
+        setTheme(stored);
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        setTheme(media.matches ? "dark" : "light");
+      }
+    };
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
   }, []);
 
-  function select(next: Choice) {
-    setChoice(next);
-    applyTheme(next);
-    if (next === "system") window.localStorage.removeItem("theme");
-    else window.localStorage.setItem("theme", next);
+  function select(next: Theme) {
+    setTheme(next);
+    document.documentElement.setAttribute("data-theme", next);
+    window.localStorage.setItem("theme", next);
   }
 
   return (
     <div className="sg-theme-toggle flex p-0.5" role="group" aria-label="Color theme">
       {OPTIONS.map((option) => {
         const Icon = option.icon;
-        const active = choice === option.id;
+        const active = theme === option.id;
         return (
           <button
             key={option.id}

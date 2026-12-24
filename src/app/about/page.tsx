@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Offices from "@/components/Offices";
 import PageHeader from "@/components/PageHeader";
+import AboutBackground from "@/components/backgrounds/AboutBackground";
 import { CONTACT, OFFICES } from "@/content/nav";
 
 export const metadata: Metadata = {
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <main>
+    <main className="relative isolate">
+      <AboutBackground />
       <PageHeader
         title="Pre-construction support for infrastructure and buildings."
         actions={

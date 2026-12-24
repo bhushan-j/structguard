@@ -8,8 +8,8 @@
 
 @property --bg { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
 @property --card { syntax: "<color>"; inherits: true; initial-value: #e8ecf2; }
-@property --text { syntax: "<color>"; inherits: true; initial-value: #1f2a44; }
-@property --muted { syntax: "<color>"; inherits: true; initial-value: #4a5670; }
+@property --text { syntax: "<color>"; inherits: true; initial-value: #0f2f66; }
+@property --muted { syntax: "<color>"; inherits: true; initial-value: #3a64a0; }
 @property --accent { syntax: "<color>"; inherits: true; initial-value: #ff6a13; }
 @property --on-accent { syntax: "<color>"; inherits: true; initial-value: #1f2a44; }
 @property --brand { syntax: "<color>"; inherits: true; initial-value: #ff6a13; }
@@ -18,12 +18,10 @@
 @property --brand-text { syntax: "<color>"; inherits: true; initial-value: #ff6a13; }
 @property --line { syntax: "<color>"; inherits: true; initial-value: #d5dae3; }
 @property --canvas { syntax: "<color>"; inherits: true; initial-value: #f4f6f8; }
-@property --surface-band { syntax: "<color>"; inherits: true; initial-value: #e8ecf2; }
 @property --chrome { syntax: "<color>"; inherits: true; initial-value: #e8ecf2; }
 @property --header-fill { syntax: "<color>"; inherits: true; initial-value: #f4f6f8; }
 @property --footer-fill { syntax: "<color>"; inherits: true; initial-value: #e8ecf2; }
 @property --hero-fill { syntax: "<color>"; inherits: true; initial-value: #f4f6f8; }
-@property --page-scrim { syntax: "<color>"; inherits: true; initial-value: #f4f6f8; }
 @property --hover-fill { syntax: "<color>"; inherits: true; initial-value: #e8ecf2; }
 @property --focal { syntax: "<color>"; inherits: true; initial-value: #e66415; }
 @property --focal-edge { syntax: "<color>"; inherits: true; initial-value: #853108; }
@@ -57,32 +55,29 @@
   --theme-duration: 0.45s;
   --glass-fill: color-mix(in srgb, #ffffff 55%, transparent);
   --glass-fill-strong: color-mix(in srgb, #ffffff 74%, transparent);
-  --glass-stroke: color-mix(in srgb, #1f2a44 14%, #ffffff);
+  --glass-stroke: color-mix(in srgb, #0f2f66 16%, #ffffff);
   --glass-highlight: color-mix(in srgb, #ffffff 86%, transparent);
   --glass-blur: 16px;
   --glass-saturate: 1.4;
-  --glass-shadow: 0 8px 24px color-mix(in srgb, #1f2a44 10%, transparent);
+  --glass-shadow: 0 8px 24px color-mix(in srgb, #0f2f66 10%, transparent);
 
   --bg: #eef2f8;
   --card: #e3ebf4;
-  --text: #1a2740;
-  --muted: color-mix(in srgb, #1a2740 58%, #eef2f8);
+  --text: #0f2f66;
+  --muted: #3a64a0;
   --accent: #ff6a13;
-  --on-accent: #1a2740;
+  --on-accent: #0f2f66;
   --brand: #ff6a13;
-  --on-brand: #1a2740;
-  --brand-hover: color-mix(in srgb, #ff6a13 82%, #1a2740);
+  --on-brand: #0f2f66;
+  --brand-hover: color-mix(in srgb, #ff6a13 82%, #0f2f66);
   --brand-text: #ff6a13;
-  --line: color-mix(in srgb, #1a2740 11%, #eef2f8);
+  --line: color-mix(in srgb, #0f2f66 13%, #eef2f8);
   --canvas: #eef2f8;
-  --surface-band: #e3ebf4;
   --chrome: #e3ebf4;
   --header-fill: #eef2f8;
   --footer-fill: #e3ebf4;
   --hero-fill: #eef2f8;
-  --hero-scrim: none;
-  --page-scrim: #eef2f8;
-  --hover-fill: color-mix(in srgb, #1a2740 6%, #eef2f8);
+  --hover-fill: color-mix(in srgb, #0f2f66 7%, #eef2f8);
   --focal: #e66415;
   --focal-edge: #853108;
   --focal-halo: #fff3ea;
@@ -104,13 +99,10 @@
     --brand-text: #ff6a13;
     --line: color-mix(in srgb, #e4ebf4 12%, #1a253c);
     --canvas: #0b1220;
-    --surface-band: #1a253c;
     --chrome: #1a253c;
     --header-fill: #0b1220;
     --footer-fill: #1a253c;
     --hero-fill: #0b1220;
-    --hero-scrim: none;
-    --page-scrim: #0b1220;
     --hover-fill: color-mix(in srgb, #e4ebf4 8%, #1a253c);
     --focal: #ff6a13;
     --focal-edge: color-mix(in srgb, #ff6a13 70%, #000000);
@@ -140,13 +132,10 @@
   --brand-text: #ff6a13;
   --line: color-mix(in srgb, #e4ebf4 12%, #1a253c);
   --canvas: #0b1220;
-  --surface-band: #1a253c;
   --chrome: #1a253c;
   --header-fill: #0b1220;
   --footer-fill: #1a253c;
   --hero-fill: #0b1220;
-  --hero-scrim: none;
-  --page-scrim: #0b1220;
   --hover-fill: color-mix(in srgb, #e4ebf4 8%, #1a253c);
   --focal: #ff6a13;
   --focal-edge: color-mix(in srgb, #ff6a13 70%, #000000);
@@ -165,33 +154,30 @@
 :root[data-theme="light"] {
   --bg: #eef2f8;
   --card: #e3ebf4;
-  --text: #1a2740;
-  --muted: color-mix(in srgb, #1a2740 58%, #eef2f8);
+  --text: #0f2f66;
+  --muted: #3a64a0;
   --accent: #ff6a13;
-  --on-accent: #1a2740;
+  --on-accent: #0f2f66;
   --brand: #ff6a13;
-  --on-brand: #1a2740;
-  --brand-hover: color-mix(in srgb, #ff6a13 82%, #1a2740);
+  --on-brand: #0f2f66;
+  --brand-hover: color-mix(in srgb, #ff6a13 82%, #0f2f66);
   --brand-text: #ff6a13;
-  --line: color-mix(in srgb, #1a2740 11%, #eef2f8);
+  --line: color-mix(in srgb, #0f2f66 13%, #eef2f8);
   --canvas: #eef2f8;
-  --surface-band: #e3ebf4;
   --chrome: #e3ebf4;
   --header-fill: #eef2f8;
   --footer-fill: #e3ebf4;
   --hero-fill: #eef2f8;
-  --hero-scrim: none;
-  --page-scrim: #eef2f8;
-  --hover-fill: color-mix(in srgb, #1a2740 6%, #eef2f8);
+  --hover-fill: color-mix(in srgb, #0f2f66 7%, #eef2f8);
   --focal: #ff6a13;
   --focal-edge: #853108;
   --focal-halo: #fff3ea;
   --on-focal: #ffffff;
   --glass-fill: color-mix(in srgb, #ffffff 58%, transparent);
   --glass-fill-strong: color-mix(in srgb, #ffffff 78%, transparent);
-  --glass-stroke: color-mix(in srgb, #1f2a44 14%, #ffffff);
+  --glass-stroke: color-mix(in srgb, #0f2f66 16%, #ffffff);
   --glass-highlight: color-mix(in srgb, #ffffff 80%, transparent);
-  --glass-shadow: 0 8px 24px color-mix(in srgb, #1f2a44 12%, transparent);
+  --glass-shadow: 0 8px 24px color-mix(in srgb, #0f2f66 12%, transparent);
   color-scheme: light;
 }
 
@@ -251,11 +237,6 @@ body {
 :root[data-theme="light"] .sg-logo-dark { display: none; }
 
 @layer components {
-  .sg-band-alt {
-    background-color: var(--surface-band);
-    transition: background-color var(--theme-duration) ease;
-  }
-
   .sg-chrome-header {
     z-index: 50;
     background-color: var(--header-fill);
@@ -615,7 +596,6 @@ body {
     line-height: 1.35;
     letter-spacing: -0.015em;
     color: var(--text);
-    text-shadow: 0 0 18px var(--hero-fill), 0 0 8px var(--hero-fill);
   }
 
   .sg-hero-lead-editorial {
@@ -640,8 +620,7 @@ body {
   }
 
   .sg-hero-visual-wrap,
-  .sg-hero-visual,
-  .sg-hero-scrim {
+  .sg-hero-visual {
     position: absolute;
     inset: 0;
     overflow: hidden;
@@ -655,10 +634,6 @@ body {
 
   .sg-hero-visual * {
     pointer-events: none;
-  }
-
-  .sg-hero-scrim {
-    background: var(--hero-scrim);
   }
 
   .sg-estimate-board {
@@ -879,11 +854,6 @@ body {
   }
 
 
-  .sg-page-scrim {
-    background-color: var(--bg);
-    transition: background-color var(--theme-duration) ease;
-  }
-
   .sg-section {
     padding-block: var(--phi-space-4);
   }
@@ -1081,7 +1051,7 @@ body {
   .sg-estimate-board {
     top: auto;
     left: auto;
-    right: 3.2%;
+    right: 9%;
     bottom: 6%;
   }
 }
@@ -1099,7 +1069,7 @@ body {
 
 @media (min-width: 1024px) {
   .sg-hero-title {
-    --hero-split-gap: clamp(15.25rem, 26vw, 21rem);
+    --hero-split-gap: clamp(19.5rem, 32vw, 26.5rem);
   }
 
   .sg-hero-title-line {
@@ -1120,12 +1090,12 @@ body {
 
   .sg-hero-title-left {
     text-align: right;
-    padding-right: 0.45rem;
+    padding-right: 0.75rem;
   }
 
   .sg-hero-title-right {
     text-align: left;
-    padding-left: 0.45rem;
+    padding-left: 0.75rem;
   }
 
   .sg-hero-title-left::after {
@@ -1368,4 +1338,30 @@ body {
 .mark-hook {
   animation: mark-hook var(--mark-b, 2.6s) linear infinite;
   animation-delay: var(--mark-bd, 0s);
+}
+
+/* Page background layers */
+.sg-bg-datum-pulse {
+  animation: sg-bg-datum-pulse 8s ease-in-out infinite;
+}
+
+.sg-bg-timeline-pulse {
+  animation: sg-bg-datum-pulse 8s ease-in-out infinite;
+}
+
+@keyframes sg-bg-datum-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-bg-datum-pulse,
+  .sg-bg-timeline-pulse {
+    animation: none;
+  }
 }

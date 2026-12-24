@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
+import CareersBackground from "@/components/backgrounds/CareersBackground";
 import ServiceMark from "@/components/ServiceMark";
 import { CONTACT } from "@/content/nav";
 
@@ -29,7 +30,8 @@ const ROLES = [
 
 export default function CareersPage() {
   return (
-    <main>
+    <main className="relative isolate">
+      <CareersBackground />
       <PageHeader
         title="Careers built on the drawings, from takeoff to delivery."
         actions={

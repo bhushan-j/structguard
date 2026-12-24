@@ -222,7 +222,7 @@ function makeCityTexture(city: string, dark: boolean) {
   ctx.lineJoin = "round";
   ctx.lineWidth = 10;
   ctx.strokeStyle = dark ? "#0b1220" : "#f4f6f8";
-  ctx.fillStyle = dark ? "#ffffff" : "#1f2a44";
+  ctx.fillStyle = dark ? "#ffffff" : "#0f2f66";
   ctx.strokeText(city, canvas.width / 2, canvas.height / 2);
   ctx.fillText(city, canvas.width / 2, canvas.height / 2);
   const texture = new CanvasTexture(canvas);
@@ -379,7 +379,7 @@ function GlobeScene() {
   });
 
   const sphere = dark ? "#1f2a44" : "#ffffff";
-  const landColor = dark ? "#c5cdd8" : "#1f2a44";
+  const landColor = dark ? "#c5cdd8" : "#1e4a8a";
 
   return (
     <group ref={group} rotation={[0.28, startY, 0]}>

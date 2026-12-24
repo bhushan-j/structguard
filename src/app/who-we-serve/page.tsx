@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
+import SectorsBackground from "@/components/backgrounds/SectorsBackground";
 import ServiceMark from "@/components/ServiceMark";
 import { AUDIENCES, SERVICE_LEAVES } from "@/content/nav";
 
@@ -12,7 +13,8 @@ export const metadata: Metadata = {
 
 export default function WhoWeServePage() {
   return (
-    <main>
+    <main className="relative isolate">
+      <SectorsBackground />
       <PageHeader
         title="Who we serve"
         lead="We work from the same drawings and specifications across bidding, coordination, and delivery—tailored to the team that holds the risk."
