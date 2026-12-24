@@ -1365,3 +1365,138 @@ body {
     animation: none;
   }
 }
+
+.sg-hero-actions-mobile {
+  display: none;
+}
+
+/*
+  Mobile display only. Desktop rules above stay unchanged.
+*/
+@media (max-width: 639px) {
+  .sg-hero {
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .sg-hero-backdrop {
+    position: relative;
+    inset: auto;
+    padding-top: 0.85rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .sg-hero-stage {
+    position: relative;
+    inset: auto;
+    height: 11.5rem;
+  }
+
+  .sg-hero-inner {
+    align-items: flex-start;
+    padding-block: var(--phi-space-3) var(--phi-space-4);
+  }
+
+  .sg-hero-copy,
+  .sg-hero-lead {
+    max-width: none;
+  }
+
+  .sg-hero-lead {
+    font-size: 1rem;
+  }
+
+  .sg-hero-actions-mobile {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--phi-space-2);
+    margin-top: var(--phi-space-3);
+  }
+
+  .sg-estimate-board {
+    display: none;
+  }
+
+  .sg-btn-primary,
+  .sg-btn-secondary {
+    min-height: 2.75rem;
+  }
+
+  .sg-theme-toggle button,
+  [aria-label="Color theme"] button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  header a[aria-label="StructGuard home"],
+  header button[aria-controls="mobile-nav"] {
+    min-height: 2.75rem;
+  }
+
+  header button[aria-controls="mobile-nav"] {
+    padding-inline: 1rem;
+  }
+
+  #mobile-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    width: 100%;
+  }
+
+  .sg-hero-title-link {
+    min-height: 2.75rem;
+  }
+
+  a[href^="mailto:"],
+  a[href^="tel:"] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-height: 500px) and (max-width: 932px) {
+  .sg-hero {
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .sg-hero-backdrop {
+    position: relative;
+    inset: auto;
+    padding-top: 0.6rem;
+    padding-bottom: 0.35rem;
+  }
+
+  .sg-hero-stage {
+    position: relative;
+    inset: auto;
+    height: 8.5rem;
+  }
+
+  .sg-hero-inner {
+    align-items: flex-start;
+    padding-block: 0.5rem 0.85rem;
+  }
+
+  .sg-hero-copy,
+  .sg-hero-lead {
+    max-width: none;
+  }
+
+  .sg-hero-actions-mobile {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--phi-space-2);
+    margin-top: 0.65rem;
+  }
+
+  .sg-estimate-board {
+    display: none;
+  }
+
+  .sg-hero-title {
+    font-size: clamp(1.35rem, 3.6vw, 1.75rem);
+  }
+}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import EstimationHero from "@/components/EstimationHero";
 import HeroTitle from "@/components/HeroTitle";
 import ServicesContent from "@/components/ServicesContent";
@@ -23,6 +24,14 @@ export default function HomePage() {
                 for contractors, subcontractors, and owners.
               </span>
             </p>
+            <div className="sg-hero-actions sg-hero-actions-mobile">
+              <Link href="/contact" className="sg-btn-primary">
+                Request a proposal
+              </Link>
+              <Link href="/services" className="sg-btn-secondary">
+                See services
+              </Link>
+            </div>
           </div>
         </div>
       </section>

@@ -1576,6 +1576,7 @@ function SceneAtmosphere() {
 function EstimationCanvas({ onProgress }: { onProgress?: (snapshot: EstimateSnapshot) => void }) {
   const palette = useScenePalette();
   const [playing, setPlaying] = useState(true);
+  const [dpr, setDpr] = useState<[number, number]>([1, 1.25]);
   const scanHandoff = useRef(0);
   const scanMeters = useRef(0);
 
@@ -1586,9 +1587,17 @@ function EstimationCanvas({ onProgress }: { onProgress?: (snapshot: EstimateSnap
     return () => document.removeEventListener("visibilitychange", sync);
   }, []);
 
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 639px)");
+    const sync = () => setDpr(media.matches ? [1, 1] : [1, 1.25]);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
   return (
     <Canvas
-      dpr={[1, 1.25]}
+      dpr={dpr}
       frameloop={playing ? "always" : "never"}
       performance={{ min: 0.5, max: 1, debounce: 200 }}
       resize={{ scroll: false, debounce: 0 }}
