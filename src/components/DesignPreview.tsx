@@ -41,6 +41,10 @@ export default function DesignPreview() {
     setLayout(nextLayout);
     applyPalette(nextPalette);
     applyLayout(nextLayout);
+    const compact = window.matchMedia(
+      "(max-width: 639px), (max-height: 500px) and (max-width: 932px)",
+    ).matches;
+    if (compact) setOpen(false);
   }, []);
 
   function selectPalette(next: PaletteId) {
@@ -62,7 +66,7 @@ export default function DesignPreview() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-4 left-4 z-[80] rounded-full border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink shadow-lg"
+        className="sg-design-preview-chip fixed bottom-4 left-4 z-[80] rounded-full border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink shadow-lg"
       >
         Design preview
       </button>
@@ -70,7 +74,7 @@ export default function DesignPreview() {
   }
 
   return (
-    <div className="fixed bottom-4 left-4 z-[80] w-[min(100vw-2rem,24rem)] rounded-2xl border border-line bg-card/95 p-3 shadow-xl backdrop-blur-md">
+    <div className="sg-design-preview fixed bottom-4 left-4 z-[80] w-[min(100vw-2rem,24rem)] rounded-2xl border border-line bg-card/95 p-3 shadow-xl backdrop-blur-md">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-text">Preview only</p>

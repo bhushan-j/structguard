@@ -762,3 +762,199 @@ body {
   animation: mark-playhead var(--mark-c, 3.2s) linear infinite;
   animation-delay: var(--mark-cd, 0s);
 }
+
+/*
+  Mobile display — max-width 639px and short landscape phones only.
+  Desktop (sm and up, tall viewports) keeps the rules above unchanged.
+*/
+@media (max-width: 639px) {
+  .sg-shell,
+  header .mx-auto,
+  footer .mx-auto,
+  main .mx-auto.max-w-6xl {
+    padding-inline: 1.25rem;
+  }
+
+  .sg-hero,
+  .sg-hero-inner {
+    min-height: 0;
+  }
+
+  .sg-hero-inner {
+    padding-block: 2.25rem 2.75rem;
+    align-items: flex-start;
+  }
+
+  .sg-hero-copy {
+    max-width: none;
+    padding: 1rem 0.9rem 1.1rem;
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+  }
+
+  .sg-hero-visual {
+    opacity: 0.28;
+  }
+
+  .sg-h1,
+  .sg-hero-title {
+    font-size: clamp(1.75rem, 8vw, 2.15rem);
+    line-height: 1.15;
+  }
+
+  .sg-lead,
+  .sg-hero-lead {
+    max-width: none;
+    font-size: 1.05rem;
+  }
+
+  .sg-hero-actions {
+    margin-top: 1.35rem;
+  }
+
+  .sg-btn-primary,
+  .sg-btn-secondary {
+    min-height: 2.75rem;
+    padding-inline: 1.15rem;
+  }
+
+  .sg-page-header {
+    padding-top: 2rem;
+    padding-bottom: 1.75rem;
+  }
+
+  .sg-page-header-compact {
+    padding-top: 1.75rem;
+    padding-bottom: 1.35rem;
+  }
+
+  .sg-section {
+    padding-block: 2.25rem;
+  }
+
+  .sg-bento,
+  .sg-bento-interactive {
+    padding: 1.15rem;
+  }
+
+  .sg-theme-toggle button,
+  [aria-label="Color theme"] button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  #mobile-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    width: 100%;
+  }
+
+  header a[aria-label="StructGuard home"],
+  header button[aria-controls="mobile-nav"] {
+    min-height: 2.75rem;
+  }
+
+  header button[aria-controls="mobile-nav"] {
+    padding-inline: 1rem;
+  }
+
+  nav[aria-label="On this page"] a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .sg-link,
+  a[href^="mailto:"],
+  a[href^="tel:"] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  footer nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .sg-design-preview {
+    left: 0.75rem;
+    right: 0.75rem;
+    width: auto;
+    max-height: min(68svh, 26rem);
+    overflow: auto;
+  }
+
+  .sg-design-preview-chip {
+    min-height: 2.75rem;
+    left: auto;
+    right: 0.75rem;
+  }
+
+  :root[data-layout="phi"] .sg-h1,
+  :root[data-layout="phi"] .sg-hero-title {
+    font-size: clamp(1.7rem, 7.6vw, 2.1rem);
+    max-width: none;
+    line-height: 1.15;
+  }
+
+  :root[data-layout="phi"] .sg-lead,
+  :root[data-layout="phi"] .sg-hero-lead {
+    max-width: none;
+    font-size: 1.05rem;
+  }
+
+  :root[data-layout="phi"] .sg-hero,
+  :root[data-layout="phi"] .sg-hero-inner {
+    min-height: 0;
+    padding-block: 2rem 2.5rem;
+  }
+
+  :root[data-layout="phi"] .sg-hero-copy {
+    max-width: none;
+  }
+}
+
+@media (max-height: 500px) and (max-width: 932px) {
+  .sg-hero,
+  .sg-hero-inner,
+  :root[data-layout="phi"] .sg-hero,
+  :root[data-layout="phi"] .sg-hero-inner {
+    min-height: 0;
+  }
+
+  .sg-hero-inner,
+  :root[data-layout="phi"] .sg-hero-inner {
+    padding-block: 1rem 1.15rem;
+  }
+
+  .sg-hero-title,
+  :root[data-layout="phi"] .sg-hero-title {
+    font-size: clamp(1.45rem, 4.2vw, 1.85rem);
+  }
+
+  .sg-hero-lead {
+    margin-top: 0.65rem;
+  }
+
+  .sg-hero-actions {
+    margin-top: 0.85rem;
+  }
+
+  .sg-hero-stat {
+    display: none;
+  }
+
+  .sg-design-preview {
+    max-height: min(72svh, 18rem);
+    left: auto;
+    right: 0.75rem;
+  }
+
+  .sg-design-preview-chip {
+    left: auto;
+    right: 0.75rem;
+  }
+}

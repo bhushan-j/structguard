@@ -984,10 +984,19 @@ function CameraRig() {
 
 function EstimationCanvas({ onProgress }: { onProgress: (snapshot: EstimateSnapshot) => void }) {
   const palette = useScenePalette();
+  const [dpr, setDpr] = useState<[number, number]>([1, 1.5]);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 639px)");
+    const sync = () => setDpr(media.matches ? [1, 1] : [1, 1.5]);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
 
   return (
     <Canvas
-      dpr={[1, 1.5]}
+      dpr={dpr}
       frameloop="always"
       camera={{ position: [3.9, 2.45, 6.7], fov: 34 }}
       gl={{ antialias: true, alpha: true, powerPreference: "default", localClippingEnabled: true }}

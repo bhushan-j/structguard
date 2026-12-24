@@ -71,7 +71,7 @@ export default function ThemeToggle() {
 
   return (
     <div
-      className="flex rounded-full border border-line bg-card p-0.5"
+      className="sg-theme-toggle flex rounded-full border border-line bg-card p-0.5"
       role="group"
       aria-label="Color theme"
     >
