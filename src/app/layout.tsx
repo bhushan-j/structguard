@@ -1,16 +1,22 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
-import DesignPreview from "@/components/DesignPreview";
-import SiteFooter from "@/components/SiteFooter";
+import { Nunito_Sans, Playfair_Display } from "next/font/google";
 import SiteHeader from "@/components/SiteHeader";
 import "./globals.css";
 
-const geist = Geist({
+const nunitoSans = Nunito_Sans({
   subsets: ["latin"],
-  variable: "--font-geist",
+  weight: ["400", "600", "700", "800"],
+  variable: "--font-display",
 });
 
-const themeBoot = `(function(){try{var d=document.documentElement;var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);var p=localStorage.getItem("palette-preview");if(p==="structural")d.setAttribute("data-palette",p);var l=localStorage.getItem("layout-preview");if(l==="phi")d.setAttribute("data-layout",l);}catch(e){}})();`;
+const playfairDisplay = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  style: ["italic"],
+  variable: "--font-editorial",
+});
+
+const themeBoot = `(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();`;
 
 export const metadata: Metadata = {
   title: "Structguard Construction Services",
@@ -20,15 +26,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={geist.variable} suppressHydrationWarning>
+    <html lang="en" className={`${nunitoSans.variable} ${playfairDisplay.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
       </head>
-      <body className="min-h-screen bg-bg text-ink antialiased">
+      <body className="flex min-h-dvh flex-col bg-bg text-ink antialiased">
         <SiteHeader />
-        {children}
-        <SiteFooter />
-        <DesignPreview />
+        <div className="flex flex-1 flex-col">{children}</div>
       </body>
     </html>
   );

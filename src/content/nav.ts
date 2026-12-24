@@ -6,6 +6,16 @@ export const CONTACT = {
 
 export const OFFICES = [
   {
+    id: "usa" as const,
+    iso: "840",
+    country: "United States of America",
+    city: "Blue Bell, PA",
+    lines: ["2607 Buckeye Circle", "Blue Bell, PA 19422", "United States of America"],
+    coordinates: [-75.2663, 40.1523] as [number, number],
+  },
+  {
+    id: "india" as const,
+    iso: "356",
     country: "India",
     city: "Pune",
     lines: [
@@ -13,19 +23,9 @@ export const OFFICES = [
       "Baner, Pune, MH 411045",
       "India",
     ],
-    query: "418 Platinum 9, Pashan-Sus Road, Baner, Pune, Maharashtra 411045, India",
+    coordinates: [73.7868, 18.5596] as [number, number],
   },
-  {
-    country: "United States of America",
-    city: "Blue Bell, PA",
-    lines: ["2607 Buckeye Circle", "Blue Bell, PA 19422", "United States of America"],
-    query: "2607 Buckeye Circle, Blue Bell, PA 19422",
-  },
-].map((office) => ({
-  ...office,
-  map: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(office.query)}`,
-  embed: `https://maps.google.com/maps?q=${encodeURIComponent(office.query)}&z=15&output=embed`,
-}));
+];
 
 export const EMAIL_CHECKLIST = [
   "Drawing set (PDF, CAD, native model, or point cloud for scan to BIM)",
@@ -37,7 +37,7 @@ export const EMAIL_CHECKLIST = [
 export const SERVICES = [
   {
     slug: "estimation",
-    href: "/services#estimation",
+    href: "/#estimation",
     title: "Estimation",
     headline: "Quantities and costs before you bid.",
     story: "Quantities stay tied to the sheets, specs, and addenda you will bid.",
@@ -75,7 +75,7 @@ export const SERVICES = [
   },
   {
     slug: "bim",
-    href: "/services#bim",
+    href: "/#bim",
     title: "BIM",
     headline: "A coordinated model before the field finds the clash.",
     story:
@@ -114,7 +114,7 @@ export const SERVICES = [
   },
   {
     slug: "project-management",
-    href: "/services#project-management",
+    href: "/#project-management",
     title: "Project management",
     headline: "Controls that follow the estimate into the build.",
     story: "Schedule, documents, cost, changes, and procurement stay tied to the awarded baseline.",
@@ -165,7 +165,7 @@ export const ENGAGEMENT_STEPS = [
 
 export const PRIMARY_NAV = [
   { href: "/about", label: "About" },
-  { href: "/services", label: "Services" },
+  { href: "/#services", label: "Services" },
   { href: "/who-we-serve", label: "Who we serve" },
   { href: "/careers", label: "Careers" },
   { href: "/contact", label: "Contact" },
@@ -301,16 +301,6 @@ export const AUDIENCES = [
       "For active jobs, we coordinate MEPF and structural models to clear clashes early and produce construction-ready shop drawings directly from the coordinated geometry.",
     ],
     links: ["quantity-takeoff", "bid-package", "clash-coordination", "shop-drawings"],
-  },
-  {
-    slug: "owners",
-    title: "Owners",
-    summary: "Early conceptual budgets, renovation scan-to-BIM, 4D–7D model data, and independent cost and schedule controls.",
-    body: [
-      "We help owners test budgets early with conceptual estimates, compare bids on equal scope, and maintain clear visibility into schedule, change orders, and commercial performance during delivery.",
-      "For renovations and long-term operations, we convert 2D sets or laser scans into as-built 3D models and extend BIM data into 4D–7D scheduling, BOQ, sustainability, and facility management.",
-    ],
-    links: ["conceptual-budget", "cad-scan-to-bim", "bim-dimensions", "project-controls"],
   },
 ] as const;
 

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Offices from "@/components/Offices";
 import PageHeader from "@/components/PageHeader";
+import AboutBackground from "@/components/backgrounds/AboutBackground";
 import { CONTACT, OFFICES } from "@/content/nav";
 
 export const metadata: Metadata = {
@@ -10,9 +12,9 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <main>
+    <main className="relative isolate">
+      <AboutBackground />
       <PageHeader
-        eyebrow="About"
         title="Pre-construction support for infrastructure and buildings."
         actions={
           <>
@@ -24,11 +26,12 @@ export default function AboutPage() {
             </Link>
           </>
         }
+        compact
       />
 
-      <section className="sg-band-alt py-12 lg:py-16">
-        <div className="mx-auto grid max-w-6xl gap-6 px-6 lg:grid-cols-3">
-          <div className="sg-bento space-y-5 lg:col-span-2">
+      <section className="sg-section">
+        <div className="sg-shell sg-split">
+          <div className="sg-stack">
             <p className="sg-lead">
               Structguard Construction Services LLP is a pre-construction consulting practice. We
               produce quantity takeoffs, coordinated BIM models, and project controls so general
@@ -47,46 +50,34 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <aside className="sg-bento flex flex-col justify-between">
-            <div>
-              <h2 className="sg-h2">Direct contact</h2>
-              <dl className="mt-6 space-y-3 text-sm">
-                <div className="sg-bento-inset">
-                  <dt className="text-xs font-medium uppercase tracking-[0.14em] text-muted">
-                    Email
-                  </dt>
-                  <dd className="mt-1 font-medium">
-                    <a href={`mailto:${CONTACT.email}`} className="sg-link">
-                      {CONTACT.email}
-                    </a>
-                  </dd>
-                </div>
-                <div className="sg-bento-inset">
-                  <dt className="text-xs font-medium uppercase tracking-[0.14em] text-muted">
-                    Phone (US)
-                  </dt>
-                  <dd className="mt-1 font-medium tabular-nums">
-                    <a
-                      href={CONTACT.phoneHref}
-                      className="text-brand-text transition-colors hover:underline"
-                    >
-                      {CONTACT.phone}
-                    </a>
-                  </dd>
-                </div>
-                <div className="sg-bento-inset">
-                  <dt className="text-xs font-medium uppercase tracking-[0.14em] text-muted">
-                    Offices
-                  </dt>
-                  <dd className="mt-1 text-ink">
-                    {OFFICES.map((office) => `${office.city}, ${office.country}`).join(" · ")}
-                  </dd>
-                </div>
-              </dl>
-            </div>
+          <aside className="sg-panel">
+            <h2 className="sg-h2">Direct contact</h2>
+            <dl className="mt-[var(--phi-space-4)] space-y-[var(--phi-space-3)]">
+              <div>
+                <dt className="sg-label">Email</dt>
+                <dd className="mt-[var(--phi-space-1)] font-medium">
+                  <a href={`mailto:${CONTACT.email}`} className="sg-link">
+                    {CONTACT.email}
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt className="sg-label">Phone (US)</dt>
+                <dd className="mt-[var(--phi-space-1)] font-medium tabular-nums">
+                  <a
+                    href={CONTACT.phoneHref}
+                    className="sg-link"
+                  >
+                    {CONTACT.phone}
+                  </a>
+                </dd>
+              </div>
+            </dl>
           </aside>
         </div>
       </section>
+
+      <Offices />
     </main>
   );
 }

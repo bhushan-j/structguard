@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
+import SectorsBackground from "@/components/backgrounds/SectorsBackground";
+import ServiceMark from "@/components/ServiceMark";
 import { AUDIENCES, SERVICE_LEAVES } from "@/content/nav";
 
 export const metadata: Metadata = {
   title: "Who we serve | Structguard",
   description:
-    "Pre-construction estimation, BIM coordination, and project controls for general contractors, subcontractors, and owners.",
+    "Pre-construction estimation, BIM coordination, and project controls for general contractors and subcontractors.",
 };
 
 export default function WhoWeServePage() {
   return (
-    <main>
+    <main className="relative isolate">
+      <SectorsBackground />
       <PageHeader
         title="Who we serve"
         lead="We work from the same drawings and specifications across bidding, coordination, and delivery—tailored to the team that holds the risk."
@@ -20,37 +23,45 @@ export default function WhoWeServePage() {
             Request a proposal
           </Link>
         }
+        compact
       />
 
-      <section className="sg-band-alt py-12 lg:py-16">
-        <div className="mx-auto grid max-w-6xl gap-6 px-6 sm:grid-cols-3">
+      <section className="sg-section">
+        <div className="sg-shell space-y-[var(--phi-space-5)]">
           {AUDIENCES.map((audience) => (
-            <Link
-              key={audience.slug}
-              href={`/who-we-serve/${audience.slug}`}
-              className="sg-bento-interactive group flex flex-col justify-between"
-            >
-              <div>
-                <h2 className="sg-h2 transition-colors group-hover:text-brand-text">
-                  {audience.title}
-                </h2>
-                <p className="sg-body mt-3">{audience.summary}</p>
+            <article key={audience.slug} id={audience.slug} className="sg-panel scroll-mt-36">
+              <div className="sg-split sg-split-start items-start">
+                <div className="flex items-center justify-center py-[var(--phi-space-2)]">
+                  <ServiceMark slug={audience.slug} className="mx-auto !h-36 !max-w-[16rem]" />
+                </div>
+                <div>
+                  <h2 className="sg-h2">{audience.title}</h2>
+                  <p className="mt-[var(--phi-space-2)] font-medium text-ink">{audience.summary}</p>
+                  {audience.body.map((paragraph) => (
+                    <p key={paragraph} className="sg-body mt-[var(--phi-space-2)]">
+                      {paragraph}
+                    </p>
+                  ))}
+                  <h3 className="sg-h3 mt-[var(--phi-space-4)]">Relevant services</h3>
+                  <ul className="sg-list mt-[var(--phi-space-2)]">
+                    {audience.links.map((leafSlug) => {
+                      const leaf = SERVICE_LEAVES.find((item) => item.slug === leafSlug);
+                      if (!leaf) throw new Error(`Missing leaf ${leafSlug}`);
+                      return (
+                        <li key={leaf.slug}>
+                          <Link href={`/services/${leaf.slug}`} className="group block">
+                            <span className="font-medium text-ink transition-colors group-hover:text-accent">
+                              {leaf.title}
+                            </span>
+                            <span className="sg-body mt-1 block">{leaf.summary}</span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
               </div>
-              <div className="mt-6 flex flex-wrap gap-2">
-                {audience.links.map((slug) => {
-                  const title = SERVICE_LEAVES.find((leaf) => leaf.slug === slug)?.title;
-                  if (!title) return null;
-                  return (
-                    <span
-                      key={slug}
-                      className="rounded-full bg-accent/10 px-3 py-1 text-xs font-medium text-accent"
-                    >
-                      {title}
-                    </span>
-                  );
-                })}
-              </div>
-            </Link>
+            </article>
           ))}
         </div>
       </section>

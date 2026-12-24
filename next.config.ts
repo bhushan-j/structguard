@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
+  experimental: {
+    optimizePackageImports: ["@react-three/drei", "@react-three/fiber", "three"],
+  },
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,
   },
